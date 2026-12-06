@@ -33,5 +33,9 @@
   "lightnessLabel": "Luminozitate",
   "redLabel": "Roșu",
   "greenLabel": "Verde",
-  "blueLabel": "Albastru"
+  "blueLabel": "Albastru",
+  "brightnessLabel": "Strălucire",
+  "chromaLabel": "Croma",
+  "aLabel": "Axă verde-roșie",
+  "bLabel": "Axă albastru-galbenă"
 }

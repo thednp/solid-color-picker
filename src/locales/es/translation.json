@@ -33,5 +33,9 @@
   "lightnessLabel": "Ligereza",
   "redLabel": "Rojo",
   "greenLabel": "Verde",
-  "blueLabel": "Azul"
+  "blueLabel": "Azul",
+  "brightnessLabel": "Brillo",
+  "chromaLabel": "Cromaticidad",
+  "aLabel": "Eje verde-rojo",
+  "bLabel": "Eje azul-amarillo"
 }

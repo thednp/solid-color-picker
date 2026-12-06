@@ -33,5 +33,9 @@
   "lightnessLabel": "Jasność",
   "redLabel": "Czerwony",
   "greenLabel": "Zielony",
-  "blueLabel": "Niebieski"
+  "blueLabel": "Niebieski",
+  "brightnessLabel": "Jasność",
+  "chromaLabel": "Chroma",
+  "aLabel": "Oś zielono-czerwona",
+  "bLabel": "Oś niebiesko-żółta"
 }

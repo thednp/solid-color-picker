@@ -33,5 +33,9 @@
   "lightnessLabel": "Leveza",
   "redLabel": "Vermelho",
   "greenLabel": "Verde",
-  "blueLabel": "Azul"
+  "blueLabel": "Azul",
+  "brightnessLabel": "Brilho",
+  "chromaLabel": "Croma",
+  "aLabel": "Eixo verde-vermelho",
+  "bLabel": "Eixo azul-amarelo"
 }

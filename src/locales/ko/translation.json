@@ -33,5 +33,9 @@
   "lightnessLabel": "가벼움 라벨",
   "redLabel": "레드 라벨",
   "greenLabel": "그린 라벨",
-  "blueLabel": "블루라벨"
+  "blueLabel": "블루라벨",
+  "brightnessLabel": "밝기",
+  "chromaLabel": "색도",
+  "aLabel": "녹색-빨강 축",
+  "bLabel": "파랑-노랑 축"
 }

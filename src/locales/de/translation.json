@@ -33,5 +33,9 @@
   "lightnessLabel": "Helligkeit",
   "redLabel": "Rot",
   "greenLabel": "Grün",
-  "blueLabel": "Blau"
+  "blueLabel": "Blau",
+  "brightnessLabel": "Leuchtkraft",
+  "chromaLabel": "Chroma",
+  "aLabel": "Grün-Rot-Achse",
+  "bLabel": "Blau-Gelb-Achse"
 }

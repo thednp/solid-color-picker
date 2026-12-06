@@ -33,5 +33,9 @@
   "lightnessLabel": "Светлота",
   "redLabel": "Красный",
   "greenLabel": "Зеленый",
-  "blueLabel": "Синий"
+  "blueLabel": "Синий",
+  "brightnessLabel": "Яркость",
+  "chromaLabel": "Хрома",
+  "aLabel": "Зелёно-красная ось",
+  "bLabel": "Сине-жёлтая ось"
 }

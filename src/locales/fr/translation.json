@@ -33,5 +33,9 @@
   "lightnessLabel": "Luminosité",
   "redLabel": "Rouge",
   "greenLabel": "Vert",
-  "blueLabel": "Bleu"
+  "blueLabel": "Bleu",
+  "brightnessLabel": "Luminosité",
+  "chromaLabel": "Chroma",
+  "aLabel": "Axe vert-rouge",
+  "bLabel": "Axe bleu-jaune"
 }

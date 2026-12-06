@@ -13,15 +13,13 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "jsx": "preserve",
-    "jsxImportSource": "solid-js",
-    // "types": ["vite/client", "@thednp/color", "@thednp/color-picker", "@thednp/shorty"],
-    "types": ["vite/client", "vitest/globals", "node", "solid-js", "@thednp/color", "@thednp/color-picker", "@thednp/shorty"],
+    "jsxImportSource": "@solidjs/web",
+    "types": ["vite-plus/client", "node"],
     "noEmit": true,
-    "baseUrl": ".",
     "paths": {
-      "~/*": ["./src/*"],
+      "~/*": ["./src/*"]
     }
   },
-  "include": ["src", "test", "example"],
-  "exclude": ["node_modules", "dist", "example", "experiments"]
+  "include": ["src", "test"],
+  "exclude": ["node_modules", "dist", "docs", "example", "experiments"]
 }

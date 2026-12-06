@@ -1,4 +1,8 @@
-import type { Accessor, JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+
+import type { SupportedFormat } from "./formats";
+
+export type { SupportedFormat } from "./formats";
 
 export type ColorList = string[];
 
@@ -15,7 +19,6 @@ export type SupportedLanguage =
   | "zh"
   | "ja"
   | "ko";
-export type SupportedFormat = "rgb" | "hex" | "hwb" | "hsl";
 
 export type LanguagePack = ColorNames & ColorPickerLabels;
 
@@ -38,7 +41,11 @@ export interface ColorPickerLabels {
   redLabel: string;
   greenLabel: string;
   blueLabel: string;
-  [key: string]: string;
+  brightnessLabel?: string;
+  chromaLabel?: string;
+  aLabel?: string;
+  bLabel?: string;
+  [key: string]: string | undefined;
 }
 
 export interface ColorNames {
@@ -62,7 +69,7 @@ export interface ColorNames {
 }
 
 /**
- * typical {hue: 0, hueSteps: 12, lightSteps: 10, saturation: 85}
+ * Typical palette configuration: `{ hue: 0, hueSteps: 12, lightSteps: 10 }`.
  */
 export type ColorPresets = {
   hue: number;
@@ -88,32 +95,32 @@ export type ColorPickerProps = {
 };
 
 export type ControlProps = {
-  stringValue: Accessor<string>;
+  stringValue: string;
 };
 
 export type PickerProps = {
   id: string;
-  ref: HTMLDivElement;
-  class: Accessor<string>;
+  ref: (element: HTMLDivElement) => void;
+  class: string;
 };
 
 export type PresetsProps = {
-  colorPresets: Accessor<ColorPresets>;
+  colorPresets: ColorPresets;
   keyHandler: JSX.EventHandlerUnion<HTMLElement, KeyboardEvent>;
 };
 
 export type KeyProps = {
-  colorKeywords: Accessor<ColorKeywords>;
+  colorKeywords: ColorKeywords;
   keyHandler: JSX.EventHandlerUnion<HTMLElement, KeyboardEvent>;
 };
 
 export type MenuProps = {
   id: string;
-  ref: HTMLDivElement;
+  ref: (element: HTMLDivElement) => void;
   expanded: boolean;
-  class: Accessor<string>;
-  colorPresets: Accessor<ColorPresets | undefined>;
-  colorKeywords: Accessor<ColorKeywords | undefined>;
+  class: string;
+  colorPresets?: ColorPresets;
+  colorKeywords?: ColorKeywords;
   toggleMenu: () => void;
-  locale: Accessor<LanguagePack>;
+  locale: LanguagePack;
 };

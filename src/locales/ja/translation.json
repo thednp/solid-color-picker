@@ -33,5 +33,9 @@
   "lightnessLabel": "明度ラベル",
   "redLabel": "赤いラベル",
   "greenLabel": "グリーンラベル",
-  "blueLabel": "青いラベル"
+  "blueLabel": "青いラベル",
+  "brightnessLabel": "明るさ",
+  "chromaLabel": "彩度",
+  "aLabel": "緑-赤軸",
+  "bLabel": "青-黄軸"
 }

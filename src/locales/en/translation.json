@@ -33,5 +33,9 @@
   "lightnessLabel": "Lightness",
   "redLabel": "Red",
   "greenLabel": "Green",
-  "blueLabel": "Blue"
+  "blueLabel": "Blue",
+  "brightnessLabel": "Brightness",
+  "chromaLabel": "Chroma",
+  "aLabel": "Green-Red Axis",
+  "bLabel": "Blue-Yellow Axis"
 }

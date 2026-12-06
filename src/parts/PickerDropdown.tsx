@@ -8,119 +8,103 @@ import {
   off,
   on,
 } from "@thednp/shorty";
-import {
-  Component,
-  createComponent,
-  createEffect,
-  createSignal,
-  JSX,
-  onCleanup,
-  Suspense,
-} from "solid-js";
+import { type Component, createEffect, For } from "solid-js";
+import { dynamic, type JSX } from "@solidjs/web";
 import type { ControlProps, PickerProps } from "../types/types";
+import type { NumericFormat } from "../types/formats";
+import type { ColorFormatComponent } from "../types/colorFormat";
 import { usePickerContext } from "./ColorPickerContext";
 import offsetLength from "../util/offsetLength";
+import { colorFormats, createColorFromValues } from "../util/colorFormats";
+import { getColorString } from "../util/getColorString";
 
 const { roundPart } = Color;
 
 const ColorControls: Component<ControlProps> = (props) => {
-  const {
-    drag,
-    setDrag,
-    color,
-    setColor,
-    locale,
-    format,
-    controlPositions,
-    setControlPositions,
-  } = usePickerContext();
+  const { drag, setDrag, color, setColor, locale, format, controlPositions, setControlPositions } =
+    usePickerContext();
   let controlsParentRef!: HTMLDivElement;
-  const { stringValue } = props;
   const hueGradient = `linear-gradient(
-    rgb(255, 0, 0) 0%, rgb(255, 255, 0) 16.67%, 
-    rgb(0, 255, 0) 33.33%, 
-    rgb(0, 255, 255) 50%, 
-    rgb(0, 0, 255) 66.67%, 
-    rgb(255, 0, 255) 83.33%, 
-    rgb(255, 0, 0) 100%
+    rgb(255 0 0) 0%, rgb(255 255 0) 16.67%,
+    rgb(0 255 0) 33.33%,
+    rgb(0 255 255) 50%,
+    rgb(0 0 255) 66.67%,
+    rgb(255 0 255) 83.33%,
+    rgb(255 0 0) 100%
   )`;
   const hue = () => controlPositions().c2y / offsetLength();
   const lightness = () => roundPart(color().toHsv().v * 100);
   const saturation = () => roundPart(color().toHsv().s * 100);
   const alpha = () => 1 - controlPositions().c3y / offsetLength();
-  const fill = () => {
-    return new Color({
-      h: hue() * 360,
-      s: 100,
-      l: 50,
-      a: alpha(),
-    });
-  };
+  const fill = () =>
+    new Color(
+      {
+        h: hue() * 360,
+        s: 100,
+        l: 50,
+        a: alpha(),
+      },
+      "hsl",
+    );
   const fillGradient = () => {
-    const roundA = roundPart(alpha() * 100) / 100;
+    const alphaPercent = roundPart(alpha() * 100);
 
-    return `linear-gradient(rgba(0,0,0,0) 0%, rgba(0,0,0,${roundA}) 100%),
-          linear-gradient(to right, rgba(255,255,255,${roundA}) 0%, ${fill().toRgbString()} 100%), 
-          linear-gradient(rgb(255,255,255) 0%, rgb(255,255,255) 100%)`;
+    return `linear-gradient(rgb(0 0 0 / 0%) 0%, rgb(0 0 0 / ${alphaPercent}%) 100%),
+      linear-gradient(to right, rgb(255 255 255 / ${alphaPercent}%) 0%, ${fill().toRgbCSS4String()} 100%),
+      linear-gradient(rgb(255 255 255) 0%, rgb(255 255 255) 100%)`;
   };
 
   const appearance = () => {
     const hsl = color().toHsl();
     const hsv = color().toHsv();
-    const hue = roundPart(hsl.h * 360);
-    const saturationSource = format() === "hsl" ? hsl.s : hsv.s;
-    const saturation = roundPart(saturationSource * 100);
-    const lightness = roundPart(hsl.l * 100);
-    const hsvl = hsv.v * 100;
+    const hueDegrees = roundPart(hsl.h * 360);
+    const saturationSource = hsl.s;
+    const saturationPercent = roundPart(saturationSource * 100);
+    const lightnessPercent = roundPart(hsl.l * 100);
+    const hsvLightness = hsv.v * 100;
 
-    let colorName = "black";
+    let colorName = locale().black;
 
-    // determine color appearance
-    /* istanbul ignore else @preserve */
-    if (lightness === 100 && saturation === 0) {
+    /* istanbul ignore else */
+    if (lightnessPercent === 100 && saturationPercent === 0) {
       colorName = locale().white;
-    } else if (lightness === 0) {
+    } else if (lightnessPercent === 0) {
       colorName = locale().black;
-    } else if (saturation === 0) {
+    } else if (saturationPercent === 0) {
       colorName = locale().grey;
-    } else if (hue < 15 || hue >= 345) {
+    } else if (hueDegrees < 15 || hueDegrees >= 345) {
       colorName = locale().red;
-    } else if (hue >= 15 && hue < 45) {
-      colorName = hsvl > 80 && saturation > 80
-        ? locale().orange
-        : locale().brown;
-    } else if (hue >= 45 && hue < 75) {
-      const isGold = hue > 46 && hue < 54 && hsvl < 80 && saturation > 90;
-      const isOlive = hue >= 54 && hue < 75 && hsvl < 80;
+    } else if (hueDegrees >= 15 && hueDegrees < 45) {
+      colorName = hsvLightness > 80 && saturationPercent > 80 ? locale().orange : locale().brown;
+    } else if (hueDegrees >= 45 && hueDegrees < 75) {
+      const isGold =
+        hueDegrees > 46 && hueDegrees < 54 && hsvLightness < 80 && saturationPercent > 90;
+      const isOlive = hueDegrees >= 54 && hueDegrees < 75 && hsvLightness < 80;
       colorName = isGold ? locale().gold : locale().yellow;
       colorName = isOlive ? locale().olive : colorName;
-    } else if (hue >= 75 && hue < 155) {
-      colorName = hsvl < 68 ? locale().green : locale().lime;
-    } else if (hue >= 155 && hue < 175) {
+    } else if (hueDegrees >= 75 && hueDegrees < 155) {
+      colorName = hsvLightness < 68 ? locale().green : locale().lime;
+    } else if (hueDegrees >= 155 && hueDegrees < 175) {
       colorName = locale().teal;
-    } else if (hue >= 175 && hue < 195) {
+    } else if (hueDegrees >= 175 && hueDegrees < 195) {
       colorName = locale().cyan;
-    } else if (hue >= 195 && hue < 255) {
+    } else if (hueDegrees >= 195 && hueDegrees < 255) {
       colorName = locale().blue;
-    } else if (hue >= 255 && hue < 270) {
+    } else if (hueDegrees >= 255 && hueDegrees < 270) {
       colorName = locale().violet;
-    } else if (hue >= 270 && hue < 295) {
+    } else if (hueDegrees >= 270 && hueDegrees < 295) {
       colorName = locale().magenta;
-    } else if (hue >= 295 && hue < 345) {
+    } else if (hueDegrees >= 295 && hueDegrees < 345) {
       colorName = locale().pink;
     }
     return colorName;
   };
-  const pointerDown: JSX.EventHandler<HTMLDivElement, PointerEvent> = (e) => {
-    // istanbul ignore next @preserve
-    if (e.button !== 0) return;
 
-    const { currentTarget, target, pageX, pageY } = e;
-    const elements = [...controlsParentRef.children] as [
-      HTMLElement,
-      HTMLElement,
-      HTMLElement,
-    ];
+  const pointerDown: JSX.EventHandler<HTMLDivElement, PointerEvent> = (event) => {
+    if (event.button !== 0) return;
+
+    const { currentTarget, target, pageX, pageY } = event;
+    const elements = [...controlsParentRef.children] as [HTMLElement, HTMLElement, HTMLElement];
     const [visual] = [...currentTarget.children] as [HTMLElement, HTMLElement];
 
     const { left, top } = getBoundingClientRect(visual);
@@ -130,220 +114,188 @@ const ColorControls: Component<ControlProps> = (props) => {
 
     setDrag(visual);
 
-    /* istanbul ignore else @preserve */
-    if (elements[0].contains(target)) {
+    /* istanbul ignore else */
+    if (elements[0].contains(target as Node)) {
       changeControl1(offsetX, offsetY);
-    } else if (elements[1].contains(target)) {
+    } else if (elements[1].contains(target as Node)) {
       changeControl2(offsetY);
-    } else if (elements[2].contains(target)) {
+    } else if (elements[2].contains(target as Node)) {
       changeAlpha(offsetY);
     }
-    e.preventDefault();
+    event.preventDefault();
   };
 
-  const pointerMove: JSX.EventHandler<HTMLDivElement, PointerEvent> = (
-    e,
-  ): void => {
-    const { pageX, pageY } = e;
-    // istanbul ignore next @preserve
-    if (!drag()) return;
+  const pointerMove: JSX.EventHandler<HTMLDivElement, PointerEvent> = (event) => {
+    const { pageX, pageY } = event;
+    const draggedElement = drag();
+    /* istanbul ignore next -- defensive race guard */
+    if (!draggedElement) return;
 
-    const elements = [...controlsParentRef.children] as [
-      HTMLElement,
-      HTMLElement,
-      HTMLElement,
-    ];
-    const controlRect = getBoundingClientRect(drag()!);
+    const elements = [...controlsParentRef.children] as [HTMLElement, HTMLElement, HTMLElement];
+    const controlRect = getBoundingClientRect(draggedElement);
     const { documentElement } = document;
     const offsetX = pageX - documentElement.scrollLeft - controlRect.left;
     const offsetY = pageY - documentElement.scrollTop - controlRect.top;
 
-    if (elements[0].contains(drag()!)) {
+    /* istanbul ignore else */
+    if (elements[0].contains(draggedElement)) {
       changeControl1(offsetX, offsetY);
-    } else if (elements[1].contains(drag()!)) {
+    } else if (elements[1].contains(draggedElement)) {
       changeControl2(offsetY);
-    } else if (elements[2].contains(drag()!)) {
+    } else if (elements[2].contains(draggedElement)) {
       changeAlpha(offsetY);
     }
   };
-  const handleScroll: JSX.EventHandler<HTMLDivElement, Event> = (e) => {
-    const { activeElement } = document;
 
-    /* istanbul ignore next @preserve */
-    if (
-      (["pointermove", "touchmove"].includes(e.type) && drag()) ||
-      (activeElement && controlsParentRef.contains(activeElement))
-    ) {
-      e.stopPropagation();
-      e.preventDefault();
-    }
+  const handleScroll: JSX.EventHandler<HTMLDivElement, Event> = (event) => {
+    event.stopPropagation();
+    event.preventDefault();
   };
-  const handleKnobs: JSX.EventHandler<HTMLDivElement, KeyboardEvent> = (e) => {
-    const { target, code } = e;
 
-    // only react to arrow buttons
-    // istanbul ignore else @preserve
-    if (
-      ![keyArrowUp, keyArrowDown, keyArrowLeft, keyArrowRight].includes(code)
-    ) return;
-    e.preventDefault();
+  const handleKnobs: JSX.EventHandler<HTMLDivElement, KeyboardEvent> = (event) => {
+    const { target, code } = event;
 
-    const elements = [...controlsParentRef.children] as [
-      HTMLElement,
-      HTMLElement,
-      HTMLElement,
-    ];
-    /**
-     * @see https://stackoverflow.com/questions/70373659/solidjs-computations-created-outside-a-createroot-or-render-will-never-be
-     */
+    if (![keyArrowUp, keyArrowDown, keyArrowLeft, keyArrowRight].includes(code)) return;
+    event.preventDefault();
+
+    const elements = [...controlsParentRef.children] as [HTMLElement, HTMLElement, HTMLElement];
     const { activeElement } = document;
     const yRatio = offsetLength() / 360;
-    const prevControlPositions = controlPositions();
+    const previousControlPositions = controlPositions();
 
-    /* istanbul ignore else @preserve */
     if (activeElement === target) {
-      /* istanbul ignore else @preserve */
-      if (elements[0].contains(target)) {
+      /* istanbul ignore else */
+      if (elements[0].contains(target as Node)) {
         const xRatio = offsetLength() / 100;
 
-        /* istanbul ignore else @preserve */
         if ([keyArrowLeft, keyArrowRight].includes(code)) {
-          const c1x = prevControlPositions.c1x +
-            (code === keyArrowRight ? xRatio : -xRatio);
-          changeControl1(c1x, prevControlPositions.c1y);
-        } else if ([keyArrowUp, keyArrowDown].includes(code)) {
-          const c1y = prevControlPositions.c1y +
-            (code === keyArrowDown ? yRatio : -yRatio);
-          changeControl1(prevControlPositions.c1x, c1y);
+          const c1x = previousControlPositions.c1x + (code === keyArrowRight ? xRatio : -xRatio);
+          changeControl1(c1x, previousControlPositions.c1y);
         }
 
-        // changeControl1(controlPositions().c1x, controlPositions().c1y);
-      } else if (elements[1].contains(target)) {
-        const c2y = prevControlPositions.c2y +
+        if ([keyArrowUp, keyArrowDown].includes(code)) {
+          const c1y = previousControlPositions.c1y + (code === keyArrowDown ? yRatio : -yRatio);
+          changeControl1(previousControlPositions.c1x, c1y);
+        }
+      } else if (elements[1].contains(target as Node)) {
+        const c2y =
+          previousControlPositions.c2y +
           ([keyArrowDown, keyArrowRight].includes(code) ? yRatio : -yRatio);
         changeControl2(c2y);
-      } else if (elements[2].contains(target)) {
-        const c3y = prevControlPositions.c3y +
+      } else if (elements[2].contains(target as Node)) {
+        const c3y =
+          previousControlPositions.c3y +
           ([keyArrowDown, keyArrowRight].includes(code) ? yRatio : -yRatio);
         changeAlpha(c3y);
       }
-      handleScroll(e);
+      handleScroll(event);
     }
   };
 
-  const changeControl1 = (X: number, Y: number) => {
-    let [offsetX, offsetY] = [0, 0];
+  const changeControl1 = (x: number, y: number) => {
+    let offsetX = 0;
+    let offsetY = 0;
 
-    if (X > offsetLength()) offsetX = offsetLength();
-    else if (X >= 0) offsetX = X;
+    if (x > offsetLength()) offsetX = offsetLength();
+    else if (x >= 0) offsetX = x;
 
-    if (Y > offsetLength()) offsetY = offsetLength();
-    else if (Y >= 0) offsetY = Y;
+    if (y > offsetLength()) offsetY = offsetLength();
+    else if (y >= 0) offsetY = y;
 
-    const prevControlPositions = controlPositions();
-    const hue = prevControlPositions.c2y / offsetLength();
-    const saturation = offsetX / offsetLength();
-    const lightness = 1 - offsetY / offsetLength();
-    const alpha = 1 - prevControlPositions.c3y / offsetLength();
+    const previousControlPositions = controlPositions();
+    const hueValue = previousControlPositions.c2y / offsetLength();
+    const saturationValue = offsetX / offsetLength();
+    const lightnessValue = 1 - offsetY / offsetLength();
+    const alphaValue = 1 - previousControlPositions.c3y / offsetLength();
 
-    // new color
-    const newColor = new Color(
-      {
-        h: hue * 360,
-        s: saturation * 100,
-        v: lightness * 100,
-        a: alpha,
-      },
-      format(),
+    setColor(
+      new Color(
+        {
+          h: hueValue * 360,
+          s: saturationValue * 100,
+          v: lightnessValue * 100,
+          a: alphaValue,
+        },
+        "hsv",
+      ),
     );
-
-    setColor(newColor);
-    setControlPositions((prev) => ({
-      ...prev,
+    setControlPositions((previous) => ({
+      ...previous,
       c1x: offsetX,
       c1y: offsetY,
     }));
   };
 
-  const changeControl2 = (Y: number) => {
+  const changeControl2 = (y: number) => {
     let offsetY = 0;
 
-    if (Y > offsetLength()) offsetY = offsetLength();
-    else if (Y >= 0) offsetY = Y;
+    if (y > offsetLength()) offsetY = offsetLength();
+    else if (y >= 0) offsetY = y;
 
-    const prevControlPositions = controlPositions();
-    const hue = offsetY / offsetLength();
-    const saturation = prevControlPositions.c1x / offsetLength();
-    const lightness = 1 - prevControlPositions.c1y / offsetLength();
-    const alpha = 1 - prevControlPositions.c3y / offsetLength();
+    const previousControlPositions = controlPositions();
+    const hueValue = offsetY / offsetLength();
+    const saturationValue = previousControlPositions.c1x / offsetLength();
+    const lightnessValue = 1 - previousControlPositions.c1y / offsetLength();
+    const alphaValue = 1 - previousControlPositions.c3y / offsetLength();
 
-    // new color
-    const newColor = new Color(
-      {
-        h: hue * 360,
-        s: saturation * 100,
-        v: lightness * 100,
-        a: alpha,
-      },
-      format(),
+    setColor(
+      new Color(
+        {
+          h: hueValue * 360,
+          s: saturationValue * 100,
+          v: lightnessValue * 100,
+          a: alphaValue,
+        },
+        "hsv",
+      ),
     );
-
-    setColor(newColor);
-    setControlPositions((prev) => ({
-      ...prev,
+    setControlPositions((previous) => ({
+      ...previous,
       c2y: offsetY,
     }));
   };
 
-  const changeAlpha = (Y: number) => {
+  const changeAlpha = (y: number) => {
     let offsetY = 0;
 
-    if (Y > offsetLength()) offsetY = offsetLength();
-    else if (Y >= 0) offsetY = Y;
+    if (y > offsetLength()) offsetY = offsetLength();
+    else if (y >= 0) offsetY = y;
 
-    // update color alpha
-    const alpha = 1 - offsetY / offsetLength();
-    const newColor = new Color(color().setAlpha(alpha), format());
-
-    setColor(newColor);
-    setControlPositions((prev) => ({
-      ...prev,
+    const alphaValue = 1 - offsetY / offsetLength();
+    setColor(color().clone().setAlpha(alphaValue));
+    setControlPositions((previous) => ({
+      ...previous,
       c3y: offsetY,
     }));
   };
 
-  const toggleGlobalEvents = (add?: boolean) => {
-    const action = add ? on : off;
-    action(document, "pointermove", pointerMove);
-  };
-  createEffect(() => {
-    if (drag()) toggleGlobalEvents(true);
-    else toggleGlobalEvents();
-    onCleanup(toggleGlobalEvents);
-  });
+  createEffect(
+    () => drag(),
+    (isDragging) => {
+      if (isDragging) on(document, "pointermove", pointerMove);
+      else off(document, "pointermove", pointerMove);
+      return () => off(document, "pointermove", pointerMove);
+    },
+  );
 
   return (
-    <div class={`color-controls ${format()}`} ref={controlsParentRef}>
-      <div
-        class="color-control"
-        role="presentation"
-        tabIndex={-1}
-        onPointerDown={pointerDown}
-      >
-        <div
-          class="visual-control visual-control1"
-          style={{ background: fillGradient() }}
-        >
-        </div>
+    <div
+      class={`color-controls ${format()}`}
+      ref={(element) => {
+        controlsParentRef = element;
+      }}
+    >
+      <div class="color-control" role="presentation" tabindex={-1} onPointerDown={pointerDown}>
+        <div class="visual-control visual-control1" style={{ background: fillGradient() }} />
         <div
           class="color-pointer knob"
           role="slider"
-          tabIndex={0}
+          tabindex={0}
           aria-live="polite"
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label={`${locale().lightnessLabel} &amp; ${locale().saturationLabel}`}
-          aria-valuetext={`${lightness()}% &amp; ${saturation()}%`}
+          aria-label={`${locale().lightnessLabel} & ${locale().saturationLabel}`}
+          aria-valuetext={`${lightness()}% & ${saturation()}%`}
           aria-valuenow={lightness()}
           onKeyDown={handleKnobs}
           style={{
@@ -351,62 +303,42 @@ const ColorControls: Component<ControlProps> = (props) => {
               controlPositions().c1y - 4
             }px, 0px)`,
           }}
-        >
-        </div>
+        />
       </div>
-      <div
-        class="color-control"
-        role="presentation"
-        tabIndex={-1}
-        onPointerDown={pointerDown}
-      >
-        <div
-          class="visual-control visual-control2"
-          style={{ background: hueGradient }}
-        >
-        </div>
+      <div class="color-control" role="presentation" tabindex={-1} onPointerDown={pointerDown}>
+        <div class="visual-control visual-control2" style={{ background: hueGradient }} />
         <div
           class="color-slider knob"
           aria-live="polite"
           role="slider"
-          tabIndex={0}
+          tabindex={0}
           aria-label={locale().hueLabel}
           aria-valuemin={0}
           aria-valuemax={360}
-          aria-description={`${locale().valueLabel}: ${stringValue()}. ${locale().appearanceLabel}: ${appearance()}.`}
-          aria-valuetext={`${roundPart(hue() * 100)}°`}
-          aria-valuenow={roundPart(hue() * 100)}
+          aria-description={`${locale().valueLabel}: ${props.stringValue}. ${locale().appearanceLabel}: ${appearance()}.`}
+          aria-valuetext={`${roundPart(hue() * 360)}°`}
+          aria-valuenow={roundPart(hue() * 360)}
           onKeyDown={handleKnobs}
           style={{
             transform: `translate3d(0px, ${controlPositions().c2y - 4}px, 0px)`,
           }}
-        >
-        </div>
+        />
       </div>
-      <div
-        class="color-control"
-        role="presentation"
-        tabIndex={-1}
-        onPointerDown={pointerDown}
-      >
+      <div class="color-control" role="presentation" tabindex={-1} onPointerDown={pointerDown}>
         <div
           class="visual-control visual-control3"
           style={{
-            background: `linear-gradient(${
-              fill().setAlpha(1).toRgbString()
-            } 0%, ${
-              fill()
-                .setAlpha(0)
-                .toRgbString()
-            } 100%)`,
+            background: `linear-gradient(${fill().setAlpha(1).toRgbCSS4String()} 0%, ${fill()
+              .clone()
+              .setAlpha(0)
+              .toRgbCSS4String()} 100%)`,
           }}
-        >
-        </div>
+        />
         <div
           class="color-slider knob"
           aria-live="polite"
           role="slider"
-          tabIndex={0}
+          tabindex={0}
           aria-label={locale().alphaLabel}
           aria-valuemin={0}
           aria-valuemax={100}
@@ -416,384 +348,129 @@ const ColorControls: Component<ControlProps> = (props) => {
           style={{
             transform: `translate3d(0px, ${controlPositions().c3y - 4}px, 0px)`,
           }}
-        >
-        </div>
+        />
       </div>
     </div>
   );
 };
 
-const RGBForm: Component<PickerProps> = (props) => {
-  const { locale, format, color, setColor, updateControlPositions } =
-    usePickerContext();
-  const { id } = props;
-  const rgb = () => {
-    let { r, g, b, a } = color().toRgb();
-    [r, g, b] = [r, g, b].map(roundPart) as [number, number, number];
-    a = roundPart(a * 100);
-    return { r, g, b, a };
+type NumericFieldProps = {
+  id: string;
+  component: ColorFormatComponent;
+  value: number;
+  label: string | undefined;
+  onChange: JSX.EventHandler<HTMLInputElement, Event>;
+};
+
+const NumericField: Component<NumericFieldProps> = (props) => {
+  let input!: HTMLInputElement;
+
+  createEffect(
+    () => props.value,
+    (value) => {
+      input.value = String(value);
+    },
+  );
+
+  return (
+    <input
+      id={props.id}
+      ref={(element) => {
+        input = element;
+        element.value = String(props.value);
+      }}
+      type="number"
+      class={`color-input ${props.component.key}`}
+      autocomplete="off"
+      spellcheck={false}
+      min={props.component.min}
+      max={props.component.max}
+      step={props.component.step}
+      aria-label={props.label}
+      onChange={props.onChange}
+    />
+  );
+};
+
+const NumericForm: Component<PickerProps> = (props) => {
+  const { format, locale, color, setColor, updateControlPositions } = usePickerContext();
+  const config = () => colorFormats[format() as NumericFormat];
+  const values = () => config().values(color());
+  const setRef = (element: HTMLDivElement) => {
+    props.ref(element);
   };
-  const stringValue = () => {
-    const { r, g, b } = rgb();
-    return `${format().toUpperCase()}: ${r} ${g} ${b}`;
-  };
-  const setColorProxy = (newColor: Color) => {
+
+  const changeComponent = (
+    component: ColorFormatComponent,
+    event: Event & { currentTarget: HTMLInputElement },
+  ) => {
+    const currentFormat = format() as NumericFormat;
+    const rawValue = event.currentTarget.value;
+    if (!rawValue.trim()) return;
+
+    const parsedValue = Number(rawValue);
+    if (!Number.isFinite(parsedValue)) return;
+
+    const nextValue = Math.min(component.max, Math.max(component.min, parsedValue));
+    const nextValues = {
+      ...values(),
+      [component.source]: nextValue,
+    };
+    const newColor = createColorFromValues(currentFormat, nextValues);
     setColor(newColor);
     updateControlPositions();
   };
 
-  const changeRed: JSX.ChangeEventHandler<HTMLInputElement, Event> = (e) =>
-    setColorProxy(
-      new Color({ ...rgb(), r: Number(e.currentTarget.value) }, format()),
-    );
-  const changeGreen: JSX.ChangeEventHandler<HTMLInputElement, Event> = (e) =>
-    setColorProxy(
-      new Color({ ...rgb(), g: Number(e.currentTarget.value) }, format()),
-    );
-  const changeBlue: JSX.ChangeEventHandler<HTMLInputElement, Event> = (e) =>
-    setColorProxy(
-      new Color({ ...rgb(), b: Number(e.currentTarget.value) }, format()),
-    );
-  const changeAlpha: JSX.ChangeEventHandler<HTMLInputElement, Event> = (e) =>
-    setColorProxy(
-      new Color({ ...rgb(), a: Number(e.currentTarget.value) / 100 }, format()),
-    );
-
   return (
     <div
-      class={`color-dropdown picker${props.class()}`}
+      class={`color-dropdown picker${props.class}`}
       role="group"
-      id={`${id}-picker`}
-      ref={props.ref}
+      id={`${props.id}-picker`}
+      ref={setRef}
     >
-      <ColorControls stringValue={stringValue} />
-      <div class="color-form rgb">
-        <label for={`color_rgb_red_${id}`}>
-          <span aria-hidden>R:</span>
-          <span class="v-hidden">{locale().redLabel}</span>
-        </label>
-        <input
-          id={`color_rgb_red_${id}`}
-          type="number"
-          class="color-input red"
-          autocomplete="off"
-          spellcheck={false}
-          min={0}
-          max={255}
-          step={1}
-          value={rgb().r}
-          onChange={changeRed}
-        />
-        <label for={`color_rgb_green_${id}`}>
-          <span aria-hidden>G:</span>
-          <span class="v-hidden">{locale().greenLabel}</span>
-        </label>
-        <input
-          id={`color_rgb_green_${id}`}
-          type="number"
-          class="color-input green"
-          autocomplete="off"
-          spellcheck={false}
-          min={0}
-          max={255}
-          step={1}
-          value={rgb().g}
-          onChange={changeGreen}
-        />
-        <label for={`color_rgb_blue_${id}`}>
-          <span aria-hidden>B:</span>
-          <span class="v-hidden">{locale().blueLabel}</span>
-        </label>
-        <input
-          id={`color_rgb_blue_${id}`}
-          type="number"
-          class="color-input blue"
-          autocomplete="off"
-          spellcheck={false}
-          min={0}
-          max={255}
-          step={1}
-          value={rgb().b}
-          onChange={changeBlue}
-        />
-        <label for={`color_rgb_alpha_${id}`}>
-          <span aria-hidden>A:</span>
-          <span class="v-hidden">{locale().alphaLabel}</span>
-        </label>
-        <input
-          id={`color_rgb_alpha_${id}`}
-          type="number"
-          class="color-input alpha"
-          autocomplete="off"
-          spellcheck={false}
-          min={0}
-          max={100}
-          step={1}
-          value={rgb().a}
-          onChange={changeAlpha}
-        />
+      <ColorControls stringValue={getColorString(color(), format())} />
+      <div class={`color-form ${format()}`}>
+        <For each={config().components} keyed={false}>
+          {(component) => (
+            <>
+              <label for={`color_${format()}_${component().key}_${props.id}`}>
+                <span aria-hidden="true">{`${component().prefix}:`}</span>
+                <span class="v-hidden">{locale()[component().label]}</span>
+              </label>
+              <NumericField
+                id={`color_${format()}_${component().key}_${props.id}`}
+                component={component()}
+                value={values()[component().source]!}
+                label={locale()[component().label]}
+                onChange={(event) => changeComponent(component(), event)}
+              />
+            </>
+          )}
+        </For>
       </div>
     </div>
   );
 };
 
-const HSLForm: Component<PickerProps> = (props) => {
-  const { format, locale, color, setColor, updateControlPositions } =
-    usePickerContext();
-  const { id } = props;
-  const hsl = () => {
-    let { h, s, l, a } = color().toHsl();
-    [h, s, l] = [h, s, l].map((cl, i) => roundPart(cl * (i ? 100 : 360))) as [
-      number,
-      number,
-      number,
-    ];
-    a = roundPart(a * 100);
-    return { h, s, l, a };
-  };
-  const stringValue = () => {
-    const { h, s, l } = hsl();
-    return `${format().toUpperCase()}: ${h}° ${s}% ${l}%`;
-  };
-  const setColorProxy = (newColor: Color) => {
-    setColor(newColor);
-    updateControlPositions();
+const HexForm: Component<PickerProps> = (props) => {
+  const { locale, color, setColor, updateControlPositions } = usePickerContext();
+  const hex = () => color().toHexString(true);
+  let hexInput!: HTMLInputElement;
+  const setRef = (element: HTMLDivElement) => {
+    props.ref(element);
   };
 
-  const changeHue: JSX.ChangeEventHandler<HTMLInputElement, Event> = (e) =>
-    setColorProxy(
-      new Color({ ...hsl(), h: Number(e.currentTarget.value) }, format()),
-    );
-  const changeSaturation: JSX.ChangeEventHandler<HTMLInputElement, Event> = (
-    e,
-  ) =>
-    setColorProxy(
-      new Color({ ...hsl(), s: Number(e.currentTarget.value) }, format()),
-    );
-  const changeLightness: JSX.ChangeEventHandler<HTMLInputElement, Event> = (
-    e,
-  ) =>
-    setColorProxy(
-      new Color({ ...hsl(), l: Number(e.currentTarget.value) }, format()),
-    );
-  const changeAlpha: JSX.ChangeEventHandler<HTMLInputElement, Event> = (e) =>
-    setColorProxy(
-      new Color({ ...hsl(), a: Number(e.currentTarget.value) / 100 }, format()),
-    );
-
-  return (
-    <div
-      class={`color-dropdown picker${props.class()}`}
-      role="group"
-      id={`${id}-picker`}
-      ref={props.ref}
-    >
-      <ColorControls stringValue={stringValue} />
-
-      <div class="color-form hsl">
-        <label for={`color_hsl_hue_${id}`}>
-          <span aria-hidden>H:</span>
-          <span class="v-hidden">{locale().hueLabel}</span>
-        </label>
-        <input
-          id={`color_hsl_hue_${id}`}
-          type="number"
-          class="color-input hue"
-          autocomplete="off"
-          spellcheck={false}
-          min={0}
-          max={360}
-          step={1}
-          value={hsl().h}
-          onChange={changeHue}
-        />
-        <label for={`color_hsl_saturation_${id}`}>
-          <span aria-hidden>S:</span>
-          <span class="v-hidden">{locale().saturationLabel}</span>
-        </label>
-        <input
-          id={`color_hsl_saturation_${id}`}
-          type="number"
-          class="color-input saturation"
-          autocomplete="off"
-          spellcheck={false}
-          min={0}
-          max={100}
-          step={1}
-          value={hsl().s}
-          onChange={changeSaturation}
-        />
-        <label for={`color_hsl_lightness_${id}`}>
-          <span aria-hidden>L:</span>
-          <span class="v-hidden">{locale().lightnessLabel}</span>
-        </label>
-        <input
-          id={`color_hsl_lightness_${id}`}
-          type="number"
-          class="color-input lightness"
-          autocomplete="off"
-          spellcheck={false}
-          min={0}
-          max={100}
-          step={1}
-          value={hsl().l}
-          onChange={changeLightness}
-        />
-        <label for={`color_hsl_alpha_${id}`}>
-          <span aria-hidden>A:</span>
-          <span class="v-hidden">{locale().alphaLabel}</span>
-        </label>
-        <input
-          id={`color_hsl_alpha_${id}`}
-          type="number"
-          class="color-input alpha"
-          autocomplete="off"
-          spellcheck={false}
-          min={0}
-          max={100}
-          step={1}
-          value={hsl().a}
-          onChange={changeAlpha}
-        />
-      </div>
-    </div>
+  createEffect(
+    () => hex(),
+    (value) => {
+      hexInput.value = value;
+    },
   );
-};
 
-const HWBForm: Component<PickerProps> = (props) => {
-  const { locale, format, color, setColor, updateControlPositions } =
-    usePickerContext();
-  const { id } = props;
-  const hwb = () => {
-    let { h, w, b, a } = color().toHwb();
-    [h, w, b] = [h, w, b].map((cl, i) => roundPart(cl * (i ? 100 : 360))) as [
-      number,
-      number,
-      number,
-    ];
-    a = roundPart(a * 100);
-    return { h, w, b, a };
-  };
-  const stringValue = () => {
-    const { h, w, b } = hwb();
-    return `${format().toUpperCase()}: ${h}° ${w}% ${b}%`;
-  };
-  const setColorProxy = (newColor: Color) => {
-    setColor(newColor);
-    updateControlPositions();
-  };
-
-  const changeHue: JSX.ChangeEventHandler<HTMLInputElement, Event> = (e) =>
-    setColorProxy(
-      new Color({ ...hwb(), h: Number(e.currentTarget.value) }, format()),
-    );
-  const changeWhiteness: JSX.ChangeEventHandler<HTMLInputElement, Event> = (
-    e,
-  ) =>
-    setColorProxy(
-      new Color({ ...hwb(), w: Number(e.currentTarget.value) }, format()),
-    );
-  const changeBlackness: JSX.ChangeEventHandler<HTMLInputElement, Event> = (
-    e,
-  ) =>
-    setColorProxy(
-      new Color({ ...hwb(), b: Number(e.currentTarget.value) }, format()),
-    );
-  const changeAlpha: JSX.ChangeEventHandler<HTMLInputElement, Event> = (e) =>
-    setColorProxy(
-      new Color({ ...hwb(), a: Number(e.currentTarget.value) / 100 }, format()),
-    );
-
-  return (
-    <div
-      class={`color-dropdown picker${props.class()}`}
-      role="group"
-      id={`${id}-picker`}
-      ref={props.ref}
-    >
-      <ColorControls stringValue={stringValue} />
-
-      <div class="color-form hwb">
-        <label for={`color_hwb_hue_${id}`}>
-          <span aria-hidden>H:</span>
-          <span class="v-hidden">{locale().hueLabel}</span>
-        </label>
-        <input
-          id={`color_hwb_hue_${id}`}
-          type="number"
-          class="color-input hue"
-          autocomplete="off"
-          spellcheck={false}
-          min={0}
-          max={360}
-          step={1}
-          value={hwb().h}
-          onChange={changeHue}
-        />
-        <label for={`color_hwb_whiteness_${id}`}>
-          <span aria-hidden>W:</span>
-          <span class="v-hidden">{locale().whitenessLabel}</span>
-        </label>
-        <input
-          id={`color_hwb_whiteness_${id}`}
-          type="number"
-          class="color-input whiteness"
-          autocomplete="off"
-          spellcheck={false}
-          min={0}
-          max={100}
-          step={1}
-          value={hwb().w}
-          onChange={changeWhiteness}
-        />
-        <label for={`color_hwb_blackness-${id}`}>
-          <span aria-hidden>B:</span>
-          <span class="v-hidden">{locale().blacknessLabel}</span>
-        </label>
-        <input
-          id={`color_hwb_blackness-${id}`}
-          type="number"
-          class="color-input blackness"
-          autocomplete="off"
-          spellcheck={false}
-          min={0}
-          max={100}
-          step={1}
-          value={hwb().b}
-          onChange={changeBlackness}
-        />
-        <label for={`color_hwb_alpha_${id}`}>
-          <span aria-hidden>A:</span>
-          <span class="v-hidden">{locale().alphaLabel}</span>
-        </label>
-        <input
-          id={`color_hwb_alpha_${id}`}
-          type="number"
-          class="color-input alpha"
-          autocomplete="off"
-          spellcheck={false}
-          min={0}
-          max={100}
-          step={1}
-          value={hwb().a}
-          onChange={changeAlpha}
-        />
-      </div>
-    </div>
-  );
-};
-
-const HEXForm: Component<PickerProps> = (props) => {
-  const { format, locale, color, setColor, updateControlPositions } =
-    usePickerContext();
-  const { id } = props;
-  const hex = () => color().toHex();
-  const stringValue = () => `${locale().hexLabel}: ${hex().toUpperCase()}`;
-  const changeHex: JSX.EventHandler<HTMLInputElement, Event> = (e) => {
-    const newValue = e.currentTarget.value;
-    const newColor = new Color(newValue, format());
-    // istanbul ignore else @preserve
-    if (newValue && newValue.length && newColor.isValid) {
+  const changeHex: JSX.EventHandler<HTMLInputElement, Event> = (event) => {
+    const newValue = event.currentTarget.value;
+    const newColor = new Color(newValue, "hex");
+    if (newValue.length && newColor.isValid) {
       setColor(newColor);
       updateControlPositions();
     }
@@ -801,25 +478,28 @@ const HEXForm: Component<PickerProps> = (props) => {
 
   return (
     <div
-      class={`color-dropdown picker${props.class()}`}
+      class={`color-dropdown picker${props.class}`}
       role="group"
-      id={`${id}-picker`}
-      ref={props.ref}
+      id={`${props.id}-picker`}
+      ref={setRef}
     >
-      <ColorControls stringValue={stringValue} />
-
+      <ColorControls stringValue={`${locale().hexLabel}: ${hex()}`} />
       <div class="color-form hex">
-        <label for="color_hex_hex_1">
-          <span aria-hidden>#:</span>
+        <label for={`color_hex_${props.id}`}>
+          <span aria-hidden="true">#:</span>
           <span class="v-hidden">{locale().hexLabel}</span>
         </label>
         <input
-          id={`color_hex_${id}`}
+          id={`color_hex_${props.id}`}
+          ref={(element) => {
+            hexInput = element;
+            element.value = hex();
+          }}
           type="text"
           class="color-input hex"
           autocomplete="off"
           spellcheck={false}
-          value={hex()}
+          aria-label={locale().hexLabel}
           onChange={changeHex}
         />
       </div>
@@ -827,19 +507,14 @@ const HEXForm: Component<PickerProps> = (props) => {
   );
 };
 
-const PartSelection = {
-  rgb: RGBForm,
-  hex: HEXForm,
-  hsl: HSLForm,
-  hwb: HWBForm,
-};
-
 const PickerDropdown: Component<PickerProps> = (props) => {
   const { format } = usePickerContext();
-  const getPart = () => createComponent(PartSelection[format()], props);
-  const [part, setPart] = createSignal(getPart());
-  createEffect(() => setPart(getPart()));
-  return <Suspense>{part()}</Suspense>;
+  const FormatForm = dynamic(() => (format() === "hex" ? HexForm : NumericForm));
+  const setRef = (element: HTMLDivElement) => {
+    props.ref(element);
+  };
+
+  return <FormatForm id={props.id} class={props.class} ref={setRef} />;
 };
 
 export default PickerDropdown;

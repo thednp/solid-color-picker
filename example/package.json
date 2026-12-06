@@ -1,0 +1,23 @@
+{
+  "name": "@thednp/solid-color-picker-example",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "build:docs": "vp build --config vite.config.docs.ts"
+  },
+  "dependencies": {
+    "@solidjs/web": "^2.0.4",
+    "@thednp/color": "^2.0.1",
+    "@thednp/shorty": "^2.1.0",
+    "solid-js": "^2.0.4"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "^3.0.1",
+    "typescript": "^7.0.2",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

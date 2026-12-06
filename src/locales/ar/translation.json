@@ -33,5 +33,9 @@
   "lightnessLabel": "الإضاءة",
   "redLabel": "أحمر",
   "greenLabel": "أخضر",
-  "blueLabel": "أزرق"
+  "blueLabel": "أزرق",
+  "brightnessLabel": "السطوع",
+  "chromaLabel": "التشبّع اللوني",
+  "aLabel": "المحور الأخضر-الأحمر",
+  "bLabel": "المحور الأزرق-الأصفر"
 }

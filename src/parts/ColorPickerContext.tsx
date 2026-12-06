@@ -1,23 +1,26 @@
 import Color from "@thednp/color";
-import { Accessor, createContext, Setter, useContext } from "solid-js";
+import { createContext, useContext } from "solid-js";
 import initialControlPositions from "../util/initialControlPositions";
 import type { LanguagePack, SupportedFormat } from "../types/types";
 
+type Accessor<T> = () => T;
+type Setter<T> = (value: T | ((previous: T) => T)) => T;
+
+/** The reactive state shared by the picker and its dropdown parts. */
 export type ColorPickerContext = {
   format: Accessor<SupportedFormat>;
   color: Accessor<Color>;
-  setColor: Setter<Color>;
+  setColor: (color: Color) => void;
   locale: Accessor<LanguagePack>;
   drag: Accessor<HTMLElement | undefined>;
   setDrag: Setter<HTMLElement | undefined>;
   value: Accessor<string>;
-  setValue: Setter<string>;
   setInputValue: Setter<string>;
   controlPositions: Accessor<typeof initialControlPositions>;
   setControlPositions: Setter<typeof initialControlPositions>;
   updateControlPositions: () => void;
 };
 
-export const PickerContext = createContext({} as ColorPickerContext);
+export const PickerContext = createContext<ColorPickerContext>();
 
-export const usePickerContext = () => useContext(PickerContext);
+export const usePickerContext = (): ColorPickerContext => useContext(PickerContext);

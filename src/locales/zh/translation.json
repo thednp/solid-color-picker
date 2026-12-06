@@ -33,5 +33,9 @@
   "lightnessLabel": "亮度",
   "redLabel": "红色",
   "greenLabel": "绿色",
-  "blueLabel": "蓝色"
+  "blueLabel": "蓝色",
+  "brightnessLabel": "亮度",
+  "chromaLabel": "色度",
+  "aLabel": "绿-红轴",
+  "bLabel": "蓝-黄轴"
 }

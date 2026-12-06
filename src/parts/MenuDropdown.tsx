@@ -12,14 +12,9 @@ import {
 } from "@thednp/shorty";
 import Color from "@thednp/color";
 import ColorPicker from "@thednp/color-picker";
-import {
-  Accessor,
-  type Component,
-  For,
-  type JSX,
-  Show,
-  splitProps,
-} from "solid-js";
+import { type Component, createMemo, For, Show } from "solid-js";
+import { omit } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type {
   ColorKeywords,
   ColorPresets,
@@ -28,21 +23,23 @@ import type {
   PresetsProps,
 } from "../types/types";
 import { usePickerContext } from "./ColorPickerContext";
+import { getColorString } from "../util/getColorString";
 
 const { ColorPalette } = ColorPicker;
 
 const PresetsMenu: Component<PresetsProps> = (props) => {
-  const [local, other] = splitProps(props, ["colorPresets"]);
   const { locale, value, setColor, format } = usePickerContext();
-  const colors = () =>
-    new ColorPalette(
-      local.colorPresets().hue,
-      local.colorPresets().hueSteps,
-      local.colorPresets().lightSteps,
-      local.colorPresets().saturation,
-    ).colors;
+  const colors = createMemo(
+    () =>
+      new ColorPalette(
+        props.colorPresets.hue,
+        props.colorPresets.hueSteps,
+        props.colorPresets.lightSteps,
+        props.colorPresets.saturation,
+      ).colors,
+  );
   const colorsCount = () => colors().length;
-  const fit = () => local.colorPresets().lightSteps;
+  const fit = () => props.colorPresets.lightSteps;
   const isMultiLine = () => colorsCount() > fit();
   const rowCountHover = () => {
     if (isMultiLine() && colorsCount() > fit() * 4) return 5;
@@ -58,11 +55,7 @@ const PresetsMenu: Component<PresetsProps> = (props) => {
 
   const style = () => {
     const gap = isMultiLine() ? "1px" : "0.25rem";
-    const optionSize = fit() > 5 && isMultiLine()
-      ? 1.5
-      : isMultiLine()
-      ? 1.75
-      : 2;
+    const optionSize = fit() > 5 && isMultiLine() ? 1.5 : isMultiLine() ? 1.75 : 2;
     const menuHeight = `${rowCount() * optionSize}rem`;
     const menuHeightHover = `calc(${rowCountHover()} * ${optionSize}rem + ${
       rowCountHover() - 1
@@ -83,23 +76,22 @@ const PresetsMenu: Component<PresetsProps> = (props) => {
       role="listbox"
       aria-label={locale().presetsLabel}
       style={style()}
-      onKeyDown={other.keyHandler}
+      onKeyDown={props.keyHandler}
     >
       <For each={colors()}>
         {(color) => {
           const newColor = () => new Color(color, format());
-          const newValue = () => newColor().toString();
+          const newValue = () => getColorString(newColor(), format());
           const isActive = () => newValue() === value();
-          const getClass = () => `color-option${isActive() ? " active" : ""}`;
           return (
             <li
-              tabIndex={0}
+              tabindex={0}
               role="option"
-              aria-selected={isActive()}
-              class={getClass()}
+              aria-selected={isActive() ? "true" : "false"}
+              class={`color-option${isActive() ? " active" : ""}`}
               data-value={newValue()}
               onClick={() => setColor(newColor())}
-              style={{ "background-color": color.toRgbString() }}
+              style={{ "background-color": newColor().toRgbCSS4String() }}
             >
               {newValue()}
             </li>
@@ -111,7 +103,6 @@ const PresetsMenu: Component<PresetsProps> = (props) => {
 };
 
 const KeywordsMenu: Component<KeyProps> = (props) => {
-  const [local, other] = splitProps(props, ["colorKeywords"]);
   const { locale, value, setColor, format } = usePickerContext();
 
   return (
@@ -119,23 +110,27 @@ const KeywordsMenu: Component<KeyProps> = (props) => {
       class="color-defaults"
       role="listbox"
       aria-label={locale().defaultsLabel}
-      onKeyDown={other.keyHandler}
+      onKeyDown={props.keyHandler}
     >
-      <For each={local.colorKeywords()}>
-        {(key) => {
-          const [label, val] = typeof key === "string"
-            ? [key, key]
-            : (ObjectEntries(key)[0] as [string, string]);
-          const isActive = () => [key, val].some((x) => x === value());
-          const className = () => `color-option${isActive() ? " active" : ""}`;
+      <For each={props.colorKeywords}>
+        {(keyword) => {
+          const [label, colorValue] =
+            typeof keyword === "string"
+              ? [keyword, keyword]
+              : (ObjectEntries(keyword)[0] as [string, string]);
+          const newColor = () => new Color(colorValue, format());
+          const isActive = () =>
+            newColor().isValid && getColorString(newColor(), format()) === value();
           return (
             <li
-              class={className()}
-              onClick={() => setColor(new Color(val, format()))}
-              tabIndex={0}
+              class={`color-option${isActive() ? " active" : ""}`}
+              onClick={() => {
+                if (newColor().isValid) setColor(newColor());
+              }}
+              tabindex={0}
               role="option"
-              data-value={val}
-              aria-selected={isActive()}
+              data-value={colorValue}
+              aria-selected={isActive() ? "true" : "false"}
             >
               {label}
             </li>
@@ -147,51 +142,36 @@ const KeywordsMenu: Component<KeyProps> = (props) => {
 };
 
 const MenuDropdown: Component<MenuProps> = (props) => {
-  const [local, other] = splitProps(props, [
-    "id",
-    "class",
-    "ref",
-    "toggleMenu",
-    "expanded",
-    "locale",
-  ]);
-  const id = () => `${local.id}-menu`;
-  const menuClass = () => `color-dropdown menu${local.class()}`;
-  const keyHandler: JSX.EventHandlerUnion<HTMLElement, KeyboardEvent> = (e) => {
-    const { target, currentTarget, code } = e as typeof e & {
-      target:
-        & EventTarget
-        & HTMLElement
-        & {
+  const local = omit(props, "id", "class", "ref", "toggleMenu", "expanded", "locale");
+  const id = () => `${props.id}-menu`;
+  const menuClass = () => `color-dropdown menu${props.class}`;
+  const setRef = (element: HTMLDivElement) => {
+    props.ref(element);
+  };
+  const keyHandler: JSX.EventHandlerUnion<HTMLElement, KeyboardEvent> = (event) => {
+    const { target, currentTarget, code } = event as typeof event & {
+      target: EventTarget &
+        HTMLElement & {
           previousElementSibling: HTMLElement | null;
           nextElementSibling?: HTMLElement | null;
           parentElement: HTMLElement;
         };
     };
-    const { previousElementSibling, nextElementSibling, parentElement } =
-      target;
+    const { previousElementSibling, nextElementSibling, parentElement } = target;
     const isColorOptionsMenu = hasClass(currentTarget, "color-options");
-    const allSiblings = [
-      ...parentElement.children,
-    ] as (EventTarget & HTMLElement)[];
-    const columnsCount = (isColorOptionsMenu &&
-      Number(getElementStyle(parentElement, "--grid-fit") || 0)) || 0;
+    const allSiblings = [...parentElement.children] as (EventTarget & HTMLElement)[];
+    const columnsCount = Number(getElementStyle(parentElement, "--grid-fit")) || 0;
     const currentIndex = allSiblings.indexOf(target as HTMLElement);
-    // @eslint-ignore
-    const previousElement = currentIndex > -1 && columnsCount &&
-      allSiblings[currentIndex - columnsCount];
-    // @eslint-ignore
-    const nextElement = currentIndex > -1 && columnsCount &&
-      allSiblings[currentIndex + columnsCount];
+    const previousElement =
+      currentIndex > -1 && columnsCount ? allSiblings[currentIndex - columnsCount] : undefined;
+    const nextElement =
+      currentIndex > -1 && columnsCount ? allSiblings[currentIndex + columnsCount] : undefined;
 
-    // @eslint-ignore
     if ([keyArrowDown, keyArrowUp, keySpace].includes(code)) {
-      // prevent scroll when navigating the menu via arrow keys / Space
-      e.preventDefault();
+      event.preventDefault();
     }
-    // istanbul ignore else @preserve
+
     if (isColorOptionsMenu) {
-      // istanbul ignore else @preserve
       if (previousElement && code === keyArrowUp) {
         focus(previousElement);
       } else if (nextElement && code === keyArrowDown) {
@@ -201,13 +181,9 @@ const MenuDropdown: Component<MenuProps> = (props) => {
       } else if (nextElementSibling && code === keyArrowRight) {
         focus(nextElementSibling);
       }
-    } else if (
-      previousElementSibling && [keyArrowLeft, keyArrowUp].includes(code)
-    ) {
+    } else if (previousElementSibling && [keyArrowLeft, keyArrowUp].includes(code)) {
       focus(previousElementSibling);
-    } else if (
-      nextElementSibling && [keyArrowRight, keyArrowDown].includes(code)
-    ) {
+    } else if (nextElementSibling && [keyArrowRight, keyArrowDown].includes(code)) {
       focus(nextElementSibling);
     }
 
@@ -217,44 +193,27 @@ const MenuDropdown: Component<MenuProps> = (props) => {
   };
 
   return (
-    <Show when={other.colorKeywords() || other.colorPresets()}>
+    <Show when={local.colorKeywords || local.colorPresets}>
       <button
         class="menu-toggle btn-appearance"
         type="button"
-        tabIndex={local.expanded ? 0 : -1}
-        aria-expanded={local.expanded}
-        aria-haspopup
-        onClick={local.toggleMenu}
+        tabindex={props.expanded ? 0 : -1}
+        aria-expanded={props.expanded ? "true" : "false"}
+        aria-haspopup="menu"
+        onClick={props.toggleMenu}
       >
-        <span class="v-hidden">{local.locale().toggleLabel}</span>
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 512 512"
-          aria-hidden="true"
-        >
-          <path
-            d="M98,158l157,156L411,158l27,27L255,368L71,185L98,158z"
-            fill="#fff"
-          >
-          </path>
+        <span class="v-hidden">{props.locale.toggleLabel}</span>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true">
+          <path d="M98,158l157,156L411,158l27,27L255,368L71,185L98,158z" fill="#fff" />
         </svg>
       </button>
-      <div id={id()} ref={local.ref} class={menuClass()}>
-        <Show
-          when={typeof other.colorPresets !== "undefined" &&
-            other.colorPresets()}
-        >
-          <PresetsMenu
-            colorPresets={other.colorPresets as Accessor<ColorPresets>}
-            keyHandler={keyHandler}
-          />
+      <div id={id()} ref={setRef} class={menuClass()}>
+        <Show when={local.colorPresets}>
+          <PresetsMenu colorPresets={local.colorPresets as ColorPresets} keyHandler={keyHandler} />
         </Show>
-        <Show
-          when={typeof other.colorKeywords !== "undefined" &&
-            other.colorKeywords()}
-        >
+        <Show when={local.colorKeywords}>
           <KeywordsMenu
-            colorKeywords={other.colorKeywords as Accessor<ColorKeywords>}
+            colorKeywords={local.colorKeywords as ColorKeywords}
             keyHandler={keyHandler}
           />
         </Show>
