@@ -123,6 +123,29 @@ describe("supported color formats", () => {
     expect(changes).toEqual([]);
   });
 
+  it("does not emit onChange when the emitted value is unchanged", async () => {
+    const changes: string[] = [];
+
+    render(() => (
+      <DefaultColorPicker value="rgb(37 84 189)" onChange={(color) => changes.push(color)} />
+    ));
+    await vi.waitUntil(() => container.querySelector("input") !== null, 350);
+
+    const input = container.querySelector<HTMLInputElement>("input")!;
+
+    write(input, "rgb(0 128 0)Enter");
+    await vi.waitFor(() => expect(input.value).toBe("rgb(0 128 0)"), 350);
+    expect(changes).toEqual(["rgb(0 128 0)"]);
+
+    write(input, "rgb(0 128 0)Enter");
+    await vi.waitFor(() => expect(input.value).toBe("rgb(0 128 0)"), 350);
+    expect(changes).toEqual(["rgb(0 128 0)"]);
+
+    input.dispatchEvent(new KeyboardEvent("keyup", { key: "Enter", code: "Enter", bubbles: true }));
+    await vi.waitFor(() => expect(input.value).toBe("rgb(0 128 0)"), 350);
+    expect(changes).toEqual(["rgb(0 128 0)"]);
+  });
+
   it("accepts HEX3, HEX4, HEX6, and HEX8 input", async () => {
     const cases = [
       ["#f00", "#f00"],
