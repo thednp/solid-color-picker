@@ -1,40 +1,39 @@
 name: Badges
+
 on:
   push:
-    # [push, pull_request]
-    # update README badge only if the README file changes
-    # or if the package.json file changes, or this file changes
     branches:
       - master
     paths:
-      - README.md
-      - package.json
-      - .github/workflows/badges.yml
-  pull_request:
-    # [push, pull_request]
-    # update README badge only if the README file changes
-    # or if the package.json file changes, or this file changes
-    branches:
-      - master
-    paths:
-      - README.md
-      - package.json
-      - .github/workflows/badges.yml
+      - "README.md"
+      - "package.json"
+      - ".github/workflows/badges.yml"
+
+permissions:
+  contents: write
 
 jobs:
   badges:
-    name: Badges
+    name: Update dependency badges
     runs-on: ubuntu-24.04
+
     steps:
-      - name: Checkout 🛎
-        uses: actions/checkout@v3
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Update version badges 🏷
-        run: npx -p dependency-version-badge update-badge solid-js typescript vitest vite
+      - name: Set up Vite+
+        uses: voidzero-dev/setup-vp@v1.22.0
+        with:
+          node-version: "24"
+          cache: true
+          run-install: '{"args":["--frozen-lockfile"]}'
 
-      - name: Commit any changed files 💾
+      - name: Update dependency badges
+        run: pnpm badges
+
+      - name: Commit updated badges
         uses: stefanzweifel/git-auto-commit-action@v4
         with:
-          commit_message: Updated badges
+          commit_message: "chore: update dependency badges"
           branch: master
-          file_pattern: README.md
+          file_pattern: "README.md"

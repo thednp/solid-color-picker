@@ -5,70 +5,87 @@ on:
     branches:
       - master
     paths:
-      - src
-      - test
-      - package.json
-      - .github/workflows/ci.yml
+      - "src/**"
+      - "test/**"
+      - "example/**"
+      - "scripts/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.json"
+      - "vite.config.ts"
+      - "README.md"
+      - "AGENTS.md"
+      - "docs/superpowers/**"
+      - ".github/workflows/*.yml"
+      - ".github/codeql/**"
   pull_request:
     branches:
       - master
     paths:
-      - src
-      - test
-      - package.json
-      - .github/workflows/ci.yml
+      - "src/**"
+      - "test/**"
+      - "example/**"
+      - "scripts/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.json"
+      - "vite.config.ts"
+      - "README.md"
+      - "AGENTS.md"
+      - "docs/superpowers/**"
+      - ".github/workflows/*.yml"
+      - ".github/codeql/**"
 
 jobs:
   build:
     runs-on: ubuntu-24.04
-    name: Test on Node
+    name: Check, build, and test
+    permissions:
+      contents: write
 
     steps:
-      - name: Checkout repo
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 2
 
-      - name: PNPM setup
-        uses: pnpm/action-setup@v3
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Set up Vite+
+        uses: voidzero-dev/setup-vp@v1.22.0
         with:
-          node-version: 22
-          cache: pnpm
+          node-version: "24"
+          cache: true
+          run-install: '{"args":["--frozen-lockfile"]}'
 
-      - name: Deno Setup
-        uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
+      - name: Install Playwright Chromium
+        run: vpx playwright install --with-deps chromium
 
-      - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
+      - name: Check formatting, lint, and types
+        run: vp check
 
-      - name: Install Playwright
-        run: pnpm exec playwright install
+      - name: Build package
+        run: vp pack
 
-      - name: Typecheck & ESLint
-        run: pnpm lint
+      - name: Check distribution
+        run: vp run check:dist
 
-      - name: Build
-        run: pnpm build
+      - name: Test with coverage
+        run: vp test
 
-      - name: Build Docs
-        run: pnpm build:docs
-
-      - name: ViTest
-        run: pnpm test
-
-      - name: Upload coverage report on to coveralls.io...
-        uses: coverallsapp/github-action@master
+      - name: Upload coverage report to Coveralls
+        uses: coverallsapp/github-action@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Deploy pages
+      - name: Build documentation
+        run: vp run build:docs
+
+      - name: Deploy documentation
+        if: github.event_name == 'push'
         uses: JamesIves/github-pages-deploy-action@v4.4.1
         with:
           branch: gh-pages
-          node-version: 22.x
-          folder: docs
+          node-version: 24.x
+          folder: docs/app
+          clean: true

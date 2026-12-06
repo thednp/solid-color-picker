@@ -1,0 +1,55 @@
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout release
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Set up Vite+
+        uses: voidzero-dev/setup-vp@v1.22.0
+        with:
+          node-version: "24"
+          cache: true
+          run-install: '{"args":["--frozen-lockfile"]}'
+
+      - name: Install Playwright Chromium
+        run: vpx playwright install --with-deps chromium
+
+      - name: Check formatting, lint, and types
+        run: vp check
+
+      - name: Build package
+        run: vp pack
+
+      - name: Test with coverage
+        run: vp test
+
+      - name: Check distribution
+        run: vp run check:dist
+
+      - name: Verify release version
+        shell: bash
+        run: |
+          release_version="${GITHUB_REF_NAME#v}"
+          package_version="$(node -p "require('./package.json').version")"
+          if [ "$release_version" != "$package_version" ]; then
+            echo "Release tag $GITHUB_REF_NAME does not match package version $package_version" >&2
+            exit 1
+          fi
+
+      - name: Publish to npm
+        run: vp pm publish --provenance --access public --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
