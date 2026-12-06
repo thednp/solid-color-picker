@@ -59,10 +59,11 @@
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
-    "pre-test": "vpr clean-coverage",
+    "pre-test": "vpr clean-coverage && vpr install-browser",
+    "install-browser": "vpx playwright install chromium",
     "test": "vpr pre-test && vp test",
     "test:watch": "vpr pre-test && vp test watch",
-    "test:ui": "vpr pre-test && vp test --ui --browser.headless=false",
+    "test:ui": "vpr pre-test && vp test --ui --browser.headless=false --coverage.enabled=false",
     "clean-coverage": "rm -rf coverage .nyc_output",
     "format": "vp fmt src test example",
     "fix:ts": "vp lint src test example --fix",

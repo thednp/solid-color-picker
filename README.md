@@ -90,14 +90,22 @@ numeric form. The callback is not emitted for a format-only change.
 
 ## Development
 
+The repository uses the pnpm workspace catalogs, install the dependencies with
+Vite-Plus or pnpm, `npm install` is not supported.
+
 ```bash
 vp install
+vpx playwright install chromium
 vp check
 vp test
 vp pack
 vp run check:dist
 vp run build:docs
 ```
+
+The test suite runs in a real Chromium browser. The `install-browser` script
+downloads it and `pnpm test` runs it before the suite, a missing browser makes
+the suite report every coverage threshold as unmet because no test runs.
 
 The published bundles keep Solid and runtime dependencies external. All
 non-map distribution files are checked for coverage-only annotations before a

@@ -28,6 +28,7 @@ Run commands from the repository root:
 
 ```sh
 vp install
+vpx playwright install chromium
 vp check
 vp test
 vp pack
@@ -37,6 +38,14 @@ vp run build:docs
 
 Use `vp run <script>` for a package script and `vp <command>` for a Vite-Plus
 built-in command. Run TypeScript scripts with `vpx`.
+
+The test suite runs in a real Chromium browser. Install the browser with
+`vpx playwright install chromium`; the `install-browser` script does the same
+and `pnpm test` runs it before the suite. A missing browser makes the suite
+report every coverage threshold as unmet, because no test runs.
+
+The workspace uses the pnpm catalogs, install the dependencies with `vp install`
+or pnpm. `npm install` fails with `Unsupported URL Type "catalog:"`.
 
 ## Code conventions
 
