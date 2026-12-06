@@ -1,5 +1,6 @@
-declare module '*.svg' {
-  import type { JSX } from 'solid-js';
-  const content: JSX.Component<JSX.CoreSVGAttributes<SVGSVGElement>>;
+/// <reference types="vite/client" />
+
+declare module "*.svg?raw" {
+  const content: string;
   export default content;
 }

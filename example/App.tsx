@@ -1,89 +1,115 @@
-import { ObjectEntries, ObjectKeys, ObjectValues } from '@thednp/shorty';
-import Color from '@thednp/color';
-import { For, createEffect, createSignal } from 'solid-js';
-import Fill from './assets/fill.svg?solid';
-import Banner from './assets/banner.svg?solid';
-import Plus from './assets/plus.svg?solid';
-import './style.css';
+import { ObjectEntries, ObjectKeys, ObjectValues } from "@thednp/shorty";
+import Color from "@thednp/color";
+import { For, createEffect, createSignal } from "solid-js";
+import Fill from "./assets/fill.svg?raw";
+import Banner from "./assets/banner.svg?raw";
+import Plus from "./assets/plus.svg?raw";
+import "./style.css";
 
-import Pre from './Pre';
-import { DefaultColorPicker } from '../src';
-import { getLanguageStrings } from '../src/locales/getLanguageStrings';
-import type { SupportedFormat, SupportedLanguage } from '../src/types/types';
-import getLocale from './util/locales';
+import Pre from "./Pre";
+import { DefaultColorPicker } from "../src";
+import { getLanguageStrings } from "../src/locales/getLanguageStrings";
+import type { SupportedFormat, SupportedLanguage } from "../src/types/types";
+import { supportedFormats } from "../src/util/colorFormats";
+import { getColorString } from "../src/util/getColorString";
+import getLocale from "./util/locales";
+import InlineSvg from "./util/InlineSvg";
 
 const App = () => {
-  const [format, setFormat] = createSignal<SupportedFormat>('rgb');
-  const [lang, setLang] = createSignal<SupportedLanguage>('en');
-  // const [direction, setDirection] = createSignal<'rtl' | 'ltr' | null>(null);
-  const [instanceColor, setInstanceColor] = createSignal('red');
-  const [theme, setTheme] = createSignal<'dark' | 'light'>('dark');
-  const favicon = () => document.getElementById('favicon');
+  const [format, setFormat] = createSignal<SupportedFormat>("rgb");
+  const [lang, setLang] = createSignal<SupportedLanguage>("en");
+  const [instanceColor, setInstanceColor] = createSignal("rgb(37 84 189)");
+  const [canonicalColor, setCanonicalColor] = createSignal("rgb(37 84 189)");
+  const [theme, setTheme] = createSignal<"dark" | "light">("dark");
   const locale = () => getLanguageStrings(lang());
   const [hue, setHue] = createSignal(0);
   const [lightSteps, setLightSteps] = createSignal(10);
   const [hueSteps, setHueSteps] = createSignal(12);
   const [saturation, setSaturation] = createSignal(100);
-  const presets = () => ({ hue: hue(), hueSteps: hueSteps(), lightSteps: lightSteps(), saturation: saturation() });
-  const [keywords, setKeywords] = createSignal<{ [x: string]: string }[]>([
-    { default: 'rgb(37, 84, 189)' },
-    { complementary: 'rgb(189, 142, 37)' },
+  const presets = () => ({
+    hue: hue(),
+    hueSteps: hueSteps(),
+    lightSteps: lightSteps(),
+    saturation: saturation(),
+  });
+  const [keywords, setKeywords] = createSignal<Record<string, string>[]>([
+    { default: "rgb(37 84 189)" },
+    { complementary: "rgb(189 142 37)" },
   ]);
-  const [colorLabel, setColorLabel] = createSignal('');
-  const [colorValue, setColorValue] = createSignal('');
+  const [colorLabel, setColorLabel] = createSignal("");
+  const [colorValue, setColorValue] = createSignal("");
   const [palette, setPalette] = createSignal(true);
   const appLocale = () => getLocale(lang());
   const resetKeywordForm = () => {
-    setColorValue('');
-    setColorLabel('');
+    setColorValue("");
+    setColorLabel("");
   };
-  createEffect(() => {
-    const newLang = lang();
-    if (newLang === 'ar') {
-      // setDirection('rtl');
-      document.documentElement.setAttribute('dir', 'rtl');
-    } else {
-      // setDirection(null);
-      document.documentElement.removeAttribute('dir');
-    }
-  });
+
+  createEffect(
+    () => lang(),
+    (newLang) => {
+      if (newLang === "ar") {
+        document.documentElement.setAttribute("dir", "rtl");
+      } else {
+        document.documentElement.removeAttribute("dir");
+      }
+    },
+  );
+
+  createEffect(
+    () => ({ newFormat: format(), currentValue: canonicalColor() }),
+    ({ newFormat, currentValue }) => {
+      const currentColor = new Color(currentValue, newFormat);
+      setInstanceColor(getColorString(currentColor, newFormat));
+    },
+  );
+
+  const updateThemeColors = (newColor: Color) => {
+    const isDark = newColor.isDark && newColor.a > 0.33;
+    document.documentElement.style.setProperty(
+      "--text-color",
+      isDark ? "rgb(255 255 255 / 75%)" : "rgb(0 0 0 / 70%)",
+    );
+    document.documentElement.style.setProperty(
+      "--heading-color",
+      isDark ? "rgb(255 255 255 / 95%)" : "rgb(0 0 0 / 85%)",
+    );
+    document.documentElement.style.setProperty(
+      "--bg-color",
+      isDark ? "rgb(255 255 255 / 15%)" : "rgb(0 0 0 / 10%)",
+    );
+  };
+
   const onChange = (color: string) => {
     const newColor = new Color(color, format());
     const newColor90 = new Color(color, format()).spin(90);
     const newColor180 = new Color(color, format()).spin(180);
     const newColor270 = new Color(color, format()).spin(270);
-    setInstanceColor(color);
-    document.documentElement.style.setProperty('--color', newColor.toRgbString());
-    document.documentElement.style.setProperty('--color90', newColor90.toRgbString());
-    document.documentElement.style.setProperty('--color180', newColor180.toRgbString());
-    document.documentElement.style.setProperty('--color270', newColor270.toRgbString());
-    (favicon() as HTMLElement).setAttribute(
-      'href',
-      `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="${newColor.toRgbString()}"><path d="M0 32a32 32 0 1 0 64 0a32 32 0 1 0 -64 0M21.83 47.18v-30.3q0 -4.65 2.66 -6.79T33 7.96c2.78 -0.15 5.55 0.42 8.04 1.67c0.23 0.13 0.45 0.28 0.66 0.43q2.85 2.1 2.85 6.9v9.97l-6.37 0.82v-9.22q0 -2.55 -0.98 -3.94t-4.05 -1.39q-2.93 0 -3.86 1.46t-0.94 3.79v27.23q0 1.95 1.05 3.23t3.75 1.27q2.77 0 3.9 -1.27t1.13 -3.23v-8.7l6.38 -0.75v10.95q0 3.98 -2.92 6.15t-8.4 2.17c-2.79 0.17 -5.57 -0.45 -8.03 -1.79C25.01 53.6 24.82 53.47 24.64 53.33q-2.81 -2.17 -2.81 -6.15z"></path></svg>`,
-    );
-    document.documentElement.style.setProperty(
-      '--text-color',
-      newColor.isDark && newColor.a > 0.33 ? 'rgba(255,255,255,0.75)' : 'rgba(0,0,0,0.7)',
-    );
-    document.documentElement.style.setProperty(
-      '--heading-color',
-      newColor.isDark && newColor.a > 0.33 ? 'rgba(255,255,255,0.95)' : 'rgba(0,0,0,0.85)',
-    );
-    document.documentElement.style.setProperty(
-      '--bg-color',
-      newColor.isDark && newColor.a > 0.33 ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.10)',
-    );
+    const rgbValue = newColor.toRgbCSS4String();
+
+    setCanonicalColor(rgbValue);
+    setInstanceColor(getColorString(newColor, format()));
+    document.documentElement.style.setProperty("--color", rgbValue);
+    document.documentElement.style.setProperty("--color90", newColor90.toRgbCSS4String());
+    document.documentElement.style.setProperty("--color180", newColor180.toRgbCSS4String());
+    document.documentElement.style.setProperty("--color270", newColor270.toRgbCSS4String());
+
+    const favicon = document.getElementById("favicon");
+    const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="${rgbValue}"><path d="M0 32a32 32 0 1 0 64 0a32 32 0 1 0 -64 0M21.83 47.18v-30.3q0 -4.65 2.66-6.79T33 7.96c2.78 -0.15 5.55 0.42 8.04 1.67c0.23 0.13 0.45 0.28 0.66 0.43q2.85 2.1 2.85 6.9v9.97l-6.37 0.82v-9.22q0 -2.55 -0.98 -3.94t-4.05 -1.39q-2.93 0 -3.86 1.46t-0.94 3.79v27.23q0 1.95 1.05 3.23t3.75 1.27q2.77 0 3.9 -1.27t1.13 -3.23v-8.7l6.38 -0.75v10.95q0 3.98 -2.92 6.15t-8.4 2.17c-2.79 0.17 -5.57 -0.45 -8.03 -1.79C25.01 53.6 24.82 53.47 24.64 53.33q-2.81 -2.17 -2.81 -6.15z"></path></svg>`;
+    favicon?.setAttribute("href", `data:image/svg+xml,${encodeURIComponent(faviconSvg)}`);
+    updateThemeColors(newColor);
   };
+
   return (
     <>
       <div class="fill-wrapper">
-        <Fill class="fill" />
+        <InlineSvg source={Fill} class="fill" preserveAspectRatio="xMidYMid slice" />
       </div>
       <header class="container">
         <div class="row">
-          <div class="col col-lg-6 mx-auto mb-5" style={{ 'padding-top': '15vh' }}>
+          <div class="col col-lg-6 mx-auto mb-5" style={{ "padding-top": "15vh" }}>
             <h1 class="v-hidden">Solid Color Picker</h1>
-            <Banner class="logo mx-auto" />
+            <InlineSvg source={Banner} class="logo mx-auto" />
           </div>
         </div>
       </header>
@@ -98,20 +124,20 @@ const App = () => {
               format={format()}
               theme={theme()}
               lang={lang()}
-              value={'rgb(37, 84, 189)'}
+              value="rgb(37 84 189)"
               onChange={onChange}
               colorKeywords={keywords().length ? keywords() : undefined}
               colorPresets={palette() ? presets() : undefined}
             />
             <Pre
-              id={'color-picker-sample-code'}
-              class={'position-relative mb-3'}
-              color={instanceColor}
-              format={format}
-              lang={lang}
-              theme={theme}
-              presets={palette() ? presets : undefined}
-              keywords={keywords().length ? keywords : undefined}
+              id="color-picker-sample-code"
+              class="position-relative mb-3"
+              color={instanceColor()}
+              format={format()}
+              lang={lang()}
+              theme={theme()}
+              presets={palette() ? presets() : undefined}
+              keywords={keywords().length ? keywords() : undefined}
             />
           </div>
         </div>
@@ -120,19 +146,18 @@ const App = () => {
           <div class="row">
             <div class="col col-lg-6 d-flex mb-3 mx-auto">
               <span>{locale().formatLabel}</span>
-              <div class="btn-toolbar gap-1 ms-auto">
-                <button class={`btn${format() === 'rgb' ? ' active' : ''}`} onClick={() => setFormat('rgb')}>
-                  RGB
-                </button>
-                <button class={`btn${format() === 'hsl' ? ' active' : ''}`} onClick={() => setFormat('hsl')}>
-                  HSL
-                </button>
-                <button class={`btn${format() === 'hwb' ? ' active' : ''}`} onClick={() => setFormat('hwb')}>
-                  HWB
-                </button>
-                <button class={`btn${format() === 'hex' ? ' active' : ''}`} onClick={() => setFormat('hex')}>
-                  HEX
-                </button>
+              <div class="btn-toolbar gap-1 ms-auto format-toolbar">
+                <For each={supportedFormats}>
+                  {(formatValue) => (
+                    <button
+                      class={["btn", { active: format() === formatValue }]}
+                      type="button"
+                      onClick={() => setFormat(formatValue)}
+                    >
+                      {formatValue.toUpperCase()}
+                    </button>
+                  )}
+                </For>
               </div>
             </div>
           </div>
@@ -140,10 +165,18 @@ const App = () => {
             <div class="col col-lg-6 d-flex mb-3 mx-auto">
               <span>{appLocale().theme}</span>
               <div class="btn-toolbar ms-auto">
-                <button class={`btn${theme() === 'dark' ? ' active' : ''}`} onClick={() => setTheme('dark')}>
+                <button
+                  class={["btn", { active: theme() === "dark" }]}
+                  type="button"
+                  onClick={() => setTheme("dark")}
+                >
                   Dark
                 </button>
-                <button class={`btn${theme() === 'light' ? ' active' : ''}`} onClick={() => setTheme('light')}>
+                <button
+                  class={["btn", { active: theme() === "light" }]}
+                  type="button"
+                  onClick={() => setTheme("light")}
+                >
                   Light
                 </button>
               </div>
@@ -154,7 +187,7 @@ const App = () => {
               <div class="d-flex mb-3 gap-1">
                 <div class="col d-flex gap-1">
                   <input
-                    id={`enable_palette`}
+                    id="enable_palette"
                     class="m-0"
                     type="checkbox"
                     autocomplete="off"
@@ -172,7 +205,7 @@ const App = () => {
                         {locale().hueLabel}
                       </label>
                       <input
-                        id={`hue_select`}
+                        id="hue_select"
                         type="number"
                         class="input"
                         autocomplete="off"
@@ -182,7 +215,7 @@ const App = () => {
                         spellcheck={false}
                         placeholder={locale().hueLabel}
                         value={hue()}
-                        onChange={e => setHue(Number(e.target.value))}
+                        onChange={(event) => setHue(Number(event.target.value))}
                       />
                     </div>
                     <div class="col">
@@ -190,7 +223,7 @@ const App = () => {
                         {appLocale().hueSteps}
                       </label>
                       <input
-                        id={`hueSteps_select`}
+                        id="hueSteps_select"
                         type="number"
                         class="input"
                         autocomplete="off"
@@ -200,15 +233,15 @@ const App = () => {
                         spellcheck={false}
                         value={hueSteps()}
                         placeholder={appLocale().hueSteps}
-                        onChange={e => setHueSteps(Number(e.target.value))}
+                        onChange={(event) => setHueSteps(Number(event.target.value))}
                       />
                     </div>
                     <div class="col">
-                      <label class="v-hidden" for="lightSteps_select">
+                      <label for="lightSteps_select" class="v-hidden">
                         {appLocale().ligthSteps}
                       </label>
                       <input
-                        id={`lightSteps_select`}
+                        id="lightSteps_select"
                         type="number"
                         class="input"
                         autocomplete="off"
@@ -218,7 +251,7 @@ const App = () => {
                         spellcheck={false}
                         value={lightSteps()}
                         placeholder={appLocale().ligthSteps}
-                        onChange={e => setLightSteps(Number(e.target.value))}
+                        onChange={(event) => setLightSteps(Number(event.target.value))}
                       />
                     </div>
                     <div class="col">
@@ -226,7 +259,7 @@ const App = () => {
                         {locale().saturationLabel}
                       </label>
                       <input
-                        id={`saturation_select`}
+                        id="saturation_select"
                         type="number"
                         class="input"
                         autocomplete="off"
@@ -236,7 +269,7 @@ const App = () => {
                         spellcheck={false}
                         value={saturation()}
                         placeholder={locale().saturationLabel}
-                        onChange={e => setSaturation(Number(e.target.value))}
+                        onChange={(event) => setSaturation(Number(event.target.value))}
                       />
                     </div>
                   </div>
@@ -253,30 +286,31 @@ const App = () => {
                     <span class="v-hidden">{appLocale().label}</span>
                   </label>
                   <input
-                    id={`add_key_label`}
-                    type="string"
+                    id="add_key_label"
+                    type="text"
                     class="input"
                     autocomplete="off"
                     spellcheck={false}
                     placeholder={appLocale().label}
                     value={colorLabel()}
-                    onChange={e => setColorLabel(e.target.value)}
+                    onInput={(event) => setColorLabel(event.target.value)}
                   />
                   <label for="add_key_value">
                     <span class="v-hidden">{appLocale().value}</span>
                   </label>
                   <input
-                    id={`add_key_value`}
-                    type="string"
+                    id="add_key_value"
+                    type="text"
                     class="input"
                     autocomplete="off"
                     spellcheck={false}
                     placeholder={appLocale().value}
                     value={colorValue()}
-                    onChange={e => setColorValue(e.target.value)}
+                    onInput={(event) => setColorValue(event.target.value)}
                   />
                   <button
                     class="btn-option m-0 p-0"
+                    type="button"
                     onClick={() => {
                       const newColor = new Color(colorValue() || colorLabel());
                       if (!colorValue() && !colorLabel()) {
@@ -287,20 +321,22 @@ const App = () => {
                         resetKeywordForm();
                         return alert(appLocale().invalidColor.replace(/\%/g, temp));
                       }
-                      if (keywords().some(k => ObjectValues(k)[0] === colorLabel())) {
+                      if (keywords().some((keyword) => ObjectValues(keyword)[0] === colorLabel())) {
                         const temp = colorLabel();
                         resetKeywordForm();
                         return alert(appLocale().invalidLabel.replace(/\%/g, temp));
                       }
                       setKeywords([
                         ...keywords(),
-                        !colorValue() ? { [colorLabel()]: colorLabel() } : { [colorLabel()]: colorValue() },
+                        !colorValue()
+                          ? { [colorLabel()]: colorLabel() }
+                          : { [colorLabel()]: colorValue() },
                       ]);
                       resetKeywordForm();
                     }}
                   >
                     <span class="v-hidden">Add</span>
-                    <Plus style={{ 'vertical-align': 'middle' }} />
+                    <InlineSvg source={Plus} />
                   </button>
                 </div>
               </div>
@@ -308,14 +344,19 @@ const App = () => {
                 <div class="d-flex justify-content-end mb-3">
                   <div class="btn-toolbar gap-1">
                     <For each={keywords()}>
-                      {kwd => {
-                        const [k] = ObjectEntries(kwd)[0] as [string, string];
+                      {(keyword) => {
+                        const [label] = ObjectEntries(keyword)[0] as [string, string];
                         return (
                           <button
                             class="btn"
-                            onClick={() => setKeywords(keywords().filter(kw => ObjectKeys(kw)[0] !== k))}
+                            type="button"
+                            onClick={() =>
+                              setKeywords(
+                                keywords().filter((item) => ObjectKeys(item)[0] !== label),
+                              )
+                            }
                           >
-                            {k}
+                            {label}
                           </button>
                         );
                       }}
@@ -329,40 +370,88 @@ const App = () => {
             <div class="col col-lg-6 d-flex justify-content-between mx-auto mb-3">
               <span>{appLocale().language}</span>
               <div class="btn-toolbar scrollable">
-                <button class={`btn${lang() === 'en' ? ' active' : ''}`} onClick={() => setLang('en')}>
+                <button
+                  class={["btn", { active: lang() === "en" }]}
+                  type="button"
+                  onClick={() => setLang("en")}
+                >
                   EN
                 </button>
-                <button class={`btn${lang() === 'ru' ? ' active' : ''}`} onClick={() => setLang('ru')}>
+                <button
+                  class={["btn", { active: lang() === "ru" }]}
+                  type="button"
+                  onClick={() => setLang("ru")}
+                >
                   RU
                 </button>
-                <button class={`btn${lang() === 'ar' ? ' active' : ''}`} onClick={() => setLang('ar')}>
+                <button
+                  class={["btn", { active: lang() === "ar" }]}
+                  type="button"
+                  onClick={() => setLang("ar")}
+                >
                   AR
                 </button>
-                <button class={`btn${lang() === 'fr' ? ' active' : ''}`} onClick={() => setLang('fr')}>
+                <button
+                  class={["btn", { active: lang() === "fr" }]}
+                  type="button"
+                  onClick={() => setLang("fr")}
+                >
                   FR
                 </button>
-                <button class={`btn${lang() === 'de' ? ' active' : ''}`} onClick={() => setLang('de')}>
+                <button
+                  class={["btn", { active: lang() === "de" }]}
+                  type="button"
+                  onClick={() => setLang("de")}
+                >
                   DE
                 </button>
-                <button class={`btn${lang() === 'es' ? ' active' : ''}`} onClick={() => setLang('es')}>
+                <button
+                  class={["btn", { active: lang() === "es" }]}
+                  type="button"
+                  onClick={() => setLang("es")}
+                >
                   ES
                 </button>
-                <button class={`btn${lang() === 'ro' ? ' active' : ''}`} onClick={() => setLang('ro')}>
+                <button
+                  class={["btn", { active: lang() === "ro" }]}
+                  type="button"
+                  onClick={() => setLang("ro")}
+                >
                   RO
                 </button>
-                <button class={`btn${lang() === 'pl' ? ' active' : ''}`} onClick={() => setLang('pl')}>
+                <button
+                  class={["btn", { active: lang() === "pl" }]}
+                  type="button"
+                  onClick={() => setLang("pl")}
+                >
                   PL
                 </button>
-                <button class={`btn${lang() === 'pt' ? ' active' : ''}`} onClick={() => setLang('pt')}>
+                <button
+                  class={["btn", { active: lang() === "pt" }]}
+                  type="button"
+                  onClick={() => setLang("pt")}
+                >
                   PT
                 </button>
-                <button class={`btn${lang() === 'ja' ? ' active' : ''}`} onClick={() => setLang('ja')}>
+                <button
+                  class={["btn", { active: lang() === "ja" }]}
+                  type="button"
+                  onClick={() => setLang("ja")}
+                >
                   JP
                 </button>
-                <button class={`btn${lang() === 'zh' ? ' active' : ''}`} onClick={() => setLang('zh')}>
+                <button
+                  class={["btn", { active: lang() === "zh" }]}
+                  type="button"
+                  onClick={() => setLang("zh")}
+                >
                   ZH
                 </button>
-                <button class={`btn${lang() === 'ko' ? ' active' : ''}`} onClick={() => setLang('ko')}>
+                <button
+                  class={["btn", { active: lang() === "ko" }]}
+                  type="button"
+                  onClick={() => setLang("ko")}
+                >
                   KO
                 </button>
               </div>
@@ -377,7 +466,7 @@ const App = () => {
               <p class="copy">
                 <a target="_blank" href="https://github.com/thednp">
                   thednp
-                </a>{' '}
+                </a>{" "}
                 © {new Date().getFullYear()}
               </p>
               <p class="links">
@@ -388,7 +477,7 @@ const App = () => {
                 >
                   Github
                 </a>
-                {' / '}
+                {" / "}
                 <a
                   target="_blank"
                   href="https://www.npmjs.com/package/@thednp/solid-color-picker"

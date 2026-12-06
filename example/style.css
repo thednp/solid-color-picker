@@ -10,7 +10,7 @@ body {
   padding: 0;
   margin: 2rem;
   font-size: 14px;
-  font-family: 'Roboto', Arial, sans-serif;
+  font-family: "Roboto", Arial, sans-serif;
   color: var(--text-color, #555);
   background-color: var(--body-bg, #f6f6f6);
   line-height: 1.5;
@@ -33,6 +33,12 @@ footer {
   position: relative;
 }
 
+header,
+main,
+footer {
+  z-index: 1;
+}
+
 footer {
   display: flex;
   justify-content: space-between;
@@ -44,7 +50,7 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: 'Smooch Sans', Arial, sans-serif;
+  font-family: "Smooch Sans", Arial, sans-serif;
 }
 
 h1,
@@ -159,18 +165,18 @@ label {
   margin-right: auto;
 }
 
-html:not([dir='rtl']) .me-auto {
+html:not([dir="rtl"]) .me-auto {
   margin-right: auto;
 }
-html:not([dir='rtl']) .ms-auto {
+html:not([dir="rtl"]) .ms-auto {
   margin-left: auto;
 }
 
-[dir='rtl'] .me-auto {
+[dir="rtl"] .me-auto {
   margin-left: auto;
 }
 
-[dir='rtl'] .ms-auto {
+[dir="rtl"] .ms-auto {
   margin-right: auto;
 }
 
@@ -266,7 +272,7 @@ a:focus {
   background: #333;
 }
 
-[dir='rtl'] .switch {
+[dir="rtl"] .switch {
   right: auto;
   left: 0;
 }
@@ -312,7 +318,7 @@ header {
     right: 0;
   }
 
-  [dir='rtl'] .switch {
+  [dir="rtl"] .switch {
     right: auto;
     left: 0;
   }
@@ -349,35 +355,52 @@ header {
 .container {
   position: relative;
 }
-html:not([dir='rtl']) .text-end {
+html:not([dir="rtl"]) .text-end {
   text-align: right;
 }
-html:not([dir='rtl']) .text-start {
+html:not([dir="rtl"]) .text-start {
   text-align: left;
 }
-[dir='rtl'] .text-end {
+[dir="rtl"] .text-end {
   text-align: left;
 }
-[dir='rtl'] .text-start {
+[dir="rtl"] .text-start {
   text-align: right;
 }
 
 .fill-wrapper {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
   overflow: hidden;
   margin: 0;
   padding: 0;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .fill {
   position: absolute;
   inset: 0;
-  min-width: 100%;
-  min-height: 100%;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
+}
+
+.inline-svg {
+  display: contents;
+}
+
+.btn-option svg {
+  vertical-align: middle;
+}
+
+.format-toolbar {
+  max-width: 70%;
+  overflow-x: auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .btn-toolbar {

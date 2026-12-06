@@ -1,36 +1,17 @@
-import { defineConfig } from 'vite';
-import solidPlugin from 'vite-plugin-solid';
-import solidSVG from 'vite-solid-svg';
+import { resolve } from "node:path";
+import { defineConfig } from "vite-plus";
+import solid from "@solidjs/vite-plugin";
 
 export default defineConfig({
-  base: './',
-  plugins: [
-    solidSVG(),
-    solidPlugin(),
-    {
-      name: 'Reaplace env variables',
-      transform(code, id) {
-        if (id.includes('node_modules')) {
-          return code;
-        }
-        return code
-          .replace(/process\.env\.SSR/g, 'false')
-          .replace(/process\.env\.DEV/g, 'true')
-          .replace(/process\.env\.PROD/g, 'false')
-          .replace(/process\.env\.NODE_ENV/g, '"development"')
-          .replace(/import\.meta\.env\.SSR/g, 'false')
-          .replace(/import\.meta\.env\.DEV/g, 'true')
-          .replace(/import\.meta\.env\.PROD/g, 'false')
-          .replace(/import\.meta\.env\.NODE_ENV/g, '"development"');
-      },
-    },
-  ],
+  base: "./",
+  root: resolve(__dirname),
+  plugins: [solid()],
   server: {
     port: 3000,
   },
   build: {
-    target: 'esnext',
-    outDir: '../docs',
+    target: "esnext",
+    outDir: resolve(__dirname, "../docs/app"),
     emptyOutDir: true,
   },
 });

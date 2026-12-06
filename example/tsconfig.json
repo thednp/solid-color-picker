@@ -1,7 +1,7 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
-    "types": ["vite-solid-svg", "vite/client"],
+    "types": ["vite/client", "node"],
     "paths": {
       "~/*": ["../src/*"]
     }
