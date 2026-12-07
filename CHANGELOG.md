@@ -5,14 +5,15 @@ All the notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
 ## [0.1.0] - 2026-12-06
 
 ### Added
 
 - The **HSV**, **LAB**, **LCH**, **OKLAB** and **OKLCH** color formats, the
   `format` option accepts them, every format has its own numeric form.
+- The **two published stylesheets**, `./style.css` and `./style.rtl.css`, they
+  are copied verbatim from `@thednp/color-picker` into `dist/css` and are never
+  bundled into the JavaScript.
 - A single declarative color format registry, `src/util/colorFormats.ts`, it
   drives the parsing, the serialization, the numeric form and the ARIA labels
   of the nine formats.
@@ -73,6 +74,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The **Deno** tooling, the `deno fmt` and `deno lint` scripts and the Deno
   setup action of the CI workflow are gone.
+- The **local stylesheet**, `src/components/color-picker.css` is gone, the
+  shared `@thednp/color-picker` stylesheets are the single source of truth and
+  they carry the `theme="light"` rules.
 - The `tsup` and `tsup-preset-solid` dependencies and the `tsup.config.ts`
   file, the Vite-Plus pack configuration replaces them.
 - The `vitest.config.ts` and `vitest.config-ui.ts` files, the Vite-Plus

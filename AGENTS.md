@@ -22,6 +22,12 @@ values, except HSV, which uses the established `hsv(...)` representation.
 - `vite.config.ts`: Vite-Plus check, test, and pack configuration.
 - `dist/`: generated output; never edit it manually.
 
+The component ships no bundled stylesheet. The two published stylesheets are
+copied verbatim from `@thednp/color-picker` into `dist/css` by the first pack
+config of `vite.config.ts` and are exported as `./style.css` and
+`./style.rtl.css`. Consumers import them explicitly, the test suite loads the
+default one from `test/setup.ts`.
+
 ## Development commands
 
 Run commands from the repository root:
@@ -71,8 +77,9 @@ Before publishing, an agent must complete every item below:
       is free of `istanbul ignore`, `c8 ignore`, `__coverage__`, and generated
       `cov_*` coverage markers.
 - [ ] Confirm `dist/index.js`, `dist/dev.js`, `dist/index.jsx`,
-      `dist/dev.jsx`, `dist/index.d.ts`, `dist/index.css`, and `dist/dev.css`
-      exist and that every package export target resolves.
+      `dist/dev.jsx`, `dist/index.d.ts`, `dist/css/color-picker.css`, and
+      `dist/css/color-picker.rtl.css` exist and that every package export
+      target resolves.
 - [ ] Review `wiki/` when present, `README.md`, `AGENTS.md`, `llms.txt`, and
       other relevant Markdown documentation; keep the API, formats, scripts,
       Solid 2 requirements, and CSS Color 4 behavior current.

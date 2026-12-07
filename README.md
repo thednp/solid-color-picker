@@ -69,6 +69,30 @@ HWB emits `hwb(...)`, LAB emits `lab(...)`, LCH emits `lch(...)`, OKLAB emits
 `oklab(...)`, and OKLCH emits `oklch(...)`. HSV uses `hsv(...)` because it has
 no CSS Color 4 syntax.
 
+### Stylesheets
+
+The component ships two stylesheets, they are published as they are written and
+never bundled into the JavaScript.
+
+| Export                                     | Description                                               |
+| ------------------------------------------ | --------------------------------------------------------- |
+| `@thednp/solid-color-picker/style.css`     | The default, left-to-right stylesheet.                    |
+| `@thednp/solid-color-picker/style.rtl.css` | The right-to-left stylesheet, it imports the default one. |
+
+Import the stylesheet once in your application entry point:
+
+```tsx
+import { DefaultColorPicker } from "@thednp/solid-color-picker";
+import "@thednp/solid-color-picker/style.css";
+```
+
+For a right-to-left application import the RTL stylesheet instead, it imports
+the default stylesheet on its own:
+
+```tsx
+import "@thednp/solid-color-picker/style.rtl.css";
+```
+
 ## Props
 
 | Prop            | Type                      | Description                            |
