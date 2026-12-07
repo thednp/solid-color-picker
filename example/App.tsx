@@ -84,15 +84,13 @@ const App = () => {
     );
   };
 
-  const onChange = (color: string) => {
+  const paint = (color: string) => {
     const newColor = new Color(color, format());
     const newColor90 = new Color(color, format()).spin(90);
     const newColor180 = new Color(color, format()).spin(180);
     const newColor270 = new Color(color, format()).spin(270);
     const rgbValue = newColor.toRgbCSS4String();
 
-    setCanonicalColor(rgbValue);
-    setInstanceColor(getColorString(newColor, format()));
     document.documentElement.style.setProperty("--color", rgbValue);
     document.documentElement.style.setProperty("--color90", newColor90.toRgbCSS4String());
     document.documentElement.style.setProperty("--color180", newColor180.toRgbCSS4String());
@@ -103,6 +101,21 @@ const App = () => {
     favicon?.setAttribute("href", `data:image/svg+xml,${encodeURIComponent(faviconSvg)}`);
     updateThemeColors(newColor);
   };
+
+  const onChange = (color: string) => {
+    const newColor = new Color(color, format());
+
+    setCanonicalColor(newColor.toRgbCSS4String());
+    setInstanceColor(getColorString(newColor, format()));
+  };
+
+  // The fill background reads its gradient stops from the custom properties,
+  // they must exist before the first change event, so paint once on mount and
+  // on every color change.
+  createEffect(
+    () => canonicalColor(),
+    (color) => paint(color),
+  );
 
   return (
     <>
