@@ -11,6 +11,7 @@
   "dependencies": {
     "@solidjs/web": "^2.0.4",
     "@thednp/color": "^2.0.1",
+    "@thednp/color-picker": "^3.0.2",
     "@thednp/shorty": "^2.1.0",
     "solid-js": "^2.0.4"
   },
