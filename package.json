@@ -51,7 +51,10 @@
       }
     },
     "./style.css": {
-      "import": "./dist/index.css"
+      "import": "./dist/css/color-picker.css"
+    },
+    "./style.rtl.css": {
+      "import": "./dist/css/color-picker.rtl.css"
     }
   },
   "publishConfig": {
@@ -82,7 +85,7 @@
   },
   "dependencies": {
     "@thednp/color": "^2.0.1",
-    "@thednp/color-picker": "^3.0.0",
+    "@thednp/color-picker": "^3.0.2",
     "@thednp/shorty": "^2.1.0"
   },
   "devDependencies": {

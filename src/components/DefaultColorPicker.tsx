@@ -22,9 +22,6 @@ import { getLanguageStrings, languagePacks } from "../locales/getLanguageStrings
 import defaultValues from "../util/defaultValues";
 import { getColorString } from "../util/getColorString";
 
-// import default color picker style
-import "./color-picker.css";
-
 let pickerCount = 0;
 
 const DefaultColorPicker: Component<ColorPickerProps> = (props) => {

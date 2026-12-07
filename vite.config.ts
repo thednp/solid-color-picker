@@ -6,6 +6,9 @@ import solid from "@solidjs/vite-plugin";
 import solidPack from "unplugin-solid/rolldown";
 
 const entry = resolve(__dirname, "src/index.tsx");
+const colorPickerURL = resolve("node_modules/@thednp/color-picker");
+const colorPickerCSS = resolve(colorPickerURL, "dist/css/color-picker.css");
+const colorPickerCSSRTL = resolve(colorPickerURL, "dist/css/color-picker.rtl.css");
 
 const defineProd = {
   "process.env.NODE_ENV": '"production"',
@@ -86,6 +89,7 @@ export default defineConfig({
     clearMocks: false,
     css: true,
     globals: true,
+    setupFiles: [resolve(__dirname, "test/setup.ts")],
     coverage: {
       provider: "istanbul",
       reporter: ["html", "text", "lcov"],
@@ -116,7 +120,12 @@ export default defineConfig({
       dts: true,
       sourcemap: true,
       outputOptions,
-      css: { fileName: "index.css" },
+      // The stylesheets are copied verbatim from the ColorPicker package, they
+      // never enter the bundler.
+      copy: [
+        { from: colorPickerCSS, to: "dist/css" },
+        { from: colorPickerCSSRTL, to: "dist/css" },
+      ],
       plugins: [solidPack(), stripCoverageComments],
     },
     {
@@ -129,7 +138,6 @@ export default defineConfig({
       clean: false,
       sourcemap: true,
       outputOptions,
-      css: { fileName: "dev.css" },
       plugins: [solidPack(), stripCoverageComments],
     },
     {
@@ -142,7 +150,6 @@ export default defineConfig({
       clean: false,
       sourcemap: true,
       outputOptions,
-      css: { fileName: "index.css" },
       plugins: [jsxPreserve, stripCoverageComments],
       outExtensions: () => ({ js: ".jsx" }),
     },
@@ -156,7 +163,6 @@ export default defineConfig({
       clean: false,
       sourcemap: true,
       outputOptions,
-      css: { fileName: "dev.css" },
       plugins: [jsxPreserve, stripCoverageComments],
       outExtensions: () => ({ js: ".jsx" }),
     },

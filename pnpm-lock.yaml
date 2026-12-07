@@ -37,8 +37,8 @@ importers:
         specifier: ^2.0.1
         version: 2.0.1
       '@thednp/color-picker':
-        specifier: ^3.0.0
-        version: 3.0.0
+        specifier: ^3.0.2
+        version: 3.0.2
       '@thednp/shorty':
         specifier: ^2.1.0
         version: 2.1.0
@@ -94,6 +94,9 @@ importers:
       '@thednp/color':
         specifier: ^2.0.1
         version: 2.0.1
+      '@thednp/color-picker':
+        specifier: ^3.0.2
+        version: 3.0.2
       '@thednp/shorty':
         specifier: ^2.1.0
         version: 2.1.0
@@ -690,14 +693,20 @@ packages:
     peerDependencies:
       '@testing-library/dom': '>=7.21.4'
 
-  '@thednp/color-picker@3.0.0':
-    resolution: {integrity: sha512-mTpgToujia7nVBLdSH0aF+lD3O+Cf/Xafr/4U3NkD/Fvj3YtoHKGw/aE08ldJle/LDstrfb68hoch++i8JWd3w==}
+  '@thednp/color-picker@3.0.2':
+    resolution: {integrity: sha512-5qYum4w0aLylhGeeTSgQdMhFbEehXbj6/SM+MZclNGi7hoCyO38Ts2lUqLu5iAjKrn+y6953GU9p0wSsT60WDg==}
 
   '@thednp/color@2.0.1':
     resolution: {integrity: sha512-qlgxf3HTBO4PWl7m4dT/bh6xhb+rn7+qAOmJflzS9ivWDgE2D7n6Vjf5/6E2rJ5ui1GAg5qWx1IcnrCapkspKQ==}
 
+  '@thednp/color@2.0.2':
+    resolution: {integrity: sha512-hZl5CyjiHjb5cPvxruajk/J87crxflPO/IQ6TFQ+z6pBTkjj59M2dw3ETH1kq2bfQUGTdywmVqTVMVcZbDfNgg==}
+
   '@thednp/shorty@2.1.0':
     resolution: {integrity: sha512-TdJgUURt2sN+g01oTlLCo26v0QTxEpqDXbwspQSd7DpyMnA0Y75aHmc+UicQtJ5fFmbhGxdkepOIKJzzjpc/1A==}
+
+  '@thednp/shorty@2.1.2':
+    resolution: {integrity: sha512-oVHYSS16XC/mtwuUBUMMDzV1K9kw+0R/lnlBRbxlz8hPZifSP6ie1uBQ8MN4c56+JUlQCbITjfM4Hg7rWaPaXg==}
 
   '@tsrs/darwin-arm64@7.1.0-beta.tsrs7':
     resolution: {integrity: sha512-ReFWTefHpdpfeTr788cd8eQNZiwOingJhhFWRzdy2564NUz100F0hGUUFrJZr0dpGJ6ASML+YbGE6pU0KxyDrw==}
@@ -2068,14 +2077,18 @@ snapshots:
     dependencies:
       '@testing-library/dom': 10.4.2
 
-  '@thednp/color-picker@3.0.0':
+  '@thednp/color-picker@3.0.2':
     dependencies:
-      '@thednp/color': 2.0.1
-      '@thednp/shorty': 2.1.0
+      '@thednp/color': 2.0.2
+      '@thednp/shorty': 2.1.2
 
   '@thednp/color@2.0.1': {}
 
+  '@thednp/color@2.0.2': {}
+
   '@thednp/shorty@2.1.0': {}
+
+  '@thednp/shorty@2.1.2': {}
 
   '@tsrs/darwin-arm64@7.1.0-beta.tsrs7':
     optional: true

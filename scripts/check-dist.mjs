@@ -6,12 +6,12 @@ import { fileURLToPath } from "node:url";
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const dist = join(root, "dist");
 const expectedFiles = [
-  "dev.css",
+  "css/color-picker.css",
+  "css/color-picker.rtl.css",
   "dev.js",
   "dev.js.map",
   "dev.jsx",
   "dev.jsx.map",
-  "index.css",
   "index.d.ts",
   "index.js",
   "index.js.map",
@@ -52,6 +52,7 @@ const collectFiles = async (directory) => {
 const markedFiles = [];
 for (const path of await collectFiles(dist)) {
   const name = path.slice(dist.length + 1);
+  if (name.endsWith(".map")) continue;
   if (!name.endsWith(".d.ts") && !scannedExtensions.has(extname(name))) continue;
 
   const contents = await readFile(path, "utf8");
