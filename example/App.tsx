@@ -5,6 +5,10 @@ import Fill from "./assets/fill.svg?raw";
 import Banner from "./assets/banner.svg?raw";
 import Plus from "./assets/plus.svg?raw";
 import "./style.css";
+// The demo imports the component from the sources, the published stylesheets
+// live in the distribution, so the shared ones are imported from their source
+// package here. Consumers import "@thednp/solid-color-picker/style.css".
+import "@thednp/color-picker/color-picker.css";
 
 import Pre from "./Pre";
 import { DefaultColorPicker } from "../src";
