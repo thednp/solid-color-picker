@@ -2,7 +2,7 @@ import { ObjectEntries, ObjectKeys, ObjectValues } from "@thednp/shorty";
 import Color from "@thednp/color";
 import { For, createEffect, createSignal } from "solid-js";
 import Fill from "./assets/fill.svg?raw";
-import Banner from "./assets/banner.svg?raw";
+import Logo from "./assets/solid-2.svg?raw";
 import Plus from "./assets/plus.svg?raw";
 import "./style.css";
 // The demo imports the component from the sources, the published stylesheets
@@ -111,8 +111,8 @@ const App = () => {
 
   // The fill background reads its gradient stops from the custom properties,
   // they must exist before the first change event, so paint once on mount and
-  // on every color change. The reactive values are read in the compute so they
-  // are tracked, the callback stays a plain DOM write.
+  // on every color change. Both reactive values are read in the compute so
+  // they are tracked, the callback stays a plain DOM write.
   createEffect(
     () => ({ color: canonicalColor(), currentFormat: format() }),
     ({ color, currentFormat }) => paint(color, currentFormat),
@@ -127,7 +127,7 @@ const App = () => {
         <div class="row">
           <div class="col col-lg-6 mx-auto mb-5" style={{ "padding-top": "15vh" }}>
             <h1 class="v-hidden">Solid Color Picker</h1>
-            <InlineSvg source={Banner} class="logo mx-auto" />
+            <InlineSvg source={Logo} class="logo mx-auto" />
           </div>
         </div>
       </header>
