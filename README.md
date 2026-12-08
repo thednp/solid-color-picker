@@ -1,4 +1,4 @@
-# Solid ColorPicker ![solid-js version](https://img.shields.io/badge/solid--js-2.0.4-brightgreen) ![@solidjs/web version](https://img.shields.io/badge/@solidjs/web-2.0.4-brightgreen) ![typescript version](https://img.shields.io/badge/typescript-7.0.2-brightgreen)
+# Solid ColorPicker
 
 [<img width="100%" src="banner.svg" alt="solid-color-picker">](https://thednp.github.io/solid-color-picker)
 
