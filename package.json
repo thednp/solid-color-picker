@@ -83,20 +83,20 @@
     "prepare": "vp config"
   },
   "dependencies": {
-    "@thednp/color": "^2.0.1",
+    "@thednp/color": "^2.0.2",
     "@thednp/color-picker": "^3.0.2",
-    "@thednp/shorty": "^2.1.0"
+    "@thednp/shorty": "^2.1.2"
   },
   "devDependencies": {
     "@solidjs/vite-plugin": "^3.0.1",
-    "@solidjs/web": "^2.0.4",
+    "@solidjs/web": "^2.0.5",
     "@types/node": "^26.6.11",
     "@vitest/browser": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "@vitest/coverage-istanbul": "catalog:",
     "@vitest/ui": "catalog:",
     "playwright": "^1.65.2",
-    "solid-js": "^2.0.4",
+    "solid-js": "^2.0.5",
     "typescript": "^7.0.2",
     "unplugin-solid": "^3.0.0",
     "vite": "catalog:",
