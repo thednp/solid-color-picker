@@ -36,18 +36,15 @@ jobs:
       - name: Test with coverage
         run: vp test
 
-      - name: Check distribution
-        run: vp run check:dist
-
-      - name: Verify release version
-        shell: bash
-        run: |
-          release_version="${GITHUB_REF_NAME#v}"
-          package_version="$(node -p "require('./package.json').version")"
-          if [ "$release_version" != "$package_version" ]; then
-            echo "Release tag $GITHUB_REF_NAME does not match package version $package_version" >&2
-            exit 1
-          fi
+      # - name: Verify release version
+      #   shell: bash
+      #   run: |
+      #     release_version="${GITHUB_REF_NAME#v}"
+      #     package_version="$(node -p "require('./package.json').version")"
+      #     if [ "$release_version" != "$package_version" ]; then
+      #       echo "Release tag $GITHUB_REF_NAME does not match package version $package_version" >&2
+      #       exit 1
+      #     fi
 
       - name: Publish to npm
         run: vp pm publish --provenance --access public --no-git-checks

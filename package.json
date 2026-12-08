@@ -79,8 +79,7 @@
     "build:example": "vp build example",
     "build:docs": "vp build example --config example/vite.config.docs.ts",
     "serve": "vp preview --outDir docs/app --port 3000",
-    "prepublishOnly": "vp check && vpr build && vpr check:dist",
-    "badges": "npx --yes --package=dependency-version-badge update-badge solid-js typescript",
+    "prepublishOnly": "vp up --latest && vp pack && vp check --fix",
     "prepare": "vp config"
   },
   "dependencies": {

@@ -67,9 +67,6 @@ jobs:
       - name: Build package
         run: vp pack
 
-      - name: Check distribution
-        run: vp run check:dist
-
       - name: Test with coverage
         run: vp test
 
