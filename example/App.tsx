@@ -84,11 +84,11 @@ const App = () => {
     );
   };
 
-  const paint = (color: string) => {
-    const newColor = new Color(color, format());
-    const newColor90 = new Color(color, format()).spin(90);
-    const newColor180 = new Color(color, format()).spin(180);
-    const newColor270 = new Color(color, format()).spin(270);
+  const paint = (color: string, colorFormat: SupportedFormat) => {
+    const newColor = new Color(color, colorFormat);
+    const newColor90 = new Color(color, colorFormat).spin(90);
+    const newColor180 = new Color(color, colorFormat).spin(180);
+    const newColor270 = new Color(color, colorFormat).spin(270);
     const rgbValue = newColor.toRgbCSS4String();
 
     document.documentElement.style.setProperty("--color", rgbValue);
@@ -111,10 +111,11 @@ const App = () => {
 
   // The fill background reads its gradient stops from the custom properties,
   // they must exist before the first change event, so paint once on mount and
-  // on every color change.
+  // on every color change. The reactive values are read in the compute so they
+  // are tracked, the callback stays a plain DOM write.
   createEffect(
-    () => canonicalColor(),
-    (color) => paint(color),
+    () => ({ color: canonicalColor(), currentFormat: format() }),
+    ({ color, currentFormat }) => paint(color, currentFormat),
   );
 
   return (
