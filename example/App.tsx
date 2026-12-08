@@ -477,7 +477,7 @@ const App = () => {
           </div>
         </div>
       </main>
-      <footer class="d-block">
+      <footer class="d-block position-relative z-0">
         <div class="row">
           <div class="col col-lg-6 mx-auto">
             <div class="d-flex justify-content-between">
